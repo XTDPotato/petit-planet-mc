@@ -1,0 +1,16 @@
+/.agents/
+/skills-lock.json
+/物品图鉴/
+/NVIDIA Corporation/
+/neoforge/.gradle/
+/neoforge/build/
+/neoforge/run/
+/neoforge/run-verify/
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+__pycache__/
+node_modules/
+.env
+.env.*

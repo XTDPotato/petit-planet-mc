@@ -1,0 +1,27 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.144'
+}
+
+group = 'xbgd'
+version = '0.1.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'xbgd'
+        }
+    }
+    mods {
+        xbgd { sourceSet sourceSets.main }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+if (providers.gradleProperty('mealSmoke').isPresent()) {
+    sourceSets.main.java.srcDir 'src/smoke/java'
+}

@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "xbgd:item/mushroom_soup_icon"
+  },
+  "base": {
+    "parent": "xbgd:item/mushroom_soup_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "xbgd:item/mushroom_soup_icon"
+      }
+    }
+  }
+}

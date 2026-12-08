@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "main": "xbgd:item/sea_tongs",
+    "particle": "#main"
+  },
+  "elements": [
+    {
+      "name": "hinge_pin",
+      "from": [
+        7.0600000000000005,
+        10.49,
+        7.34
+      ],
+      "to": [
+        8.94,
+        11.71,
+        8.66
+      ],
+      "faces": {
+        "north": {
+          "texture": "#main",
+          "uv": [
+            6.75,
+            0.5,
+            8.5,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#main",
+          "uv": [
+            6.75,
+            0.5,
+            8.5,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#main",
+          "uv": [
+            9,
+            0.5,
+            10,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#main",
+          "uv": [
+            9,
+            0.5,
+            10,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#main",
+          "uv": [
+            9,
+            0.5,
+            10,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#main",
+          "uv": [
+            9,
+            0.5,
+            10,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}
