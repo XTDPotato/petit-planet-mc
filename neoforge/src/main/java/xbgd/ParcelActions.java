@@ -12,7 +12,8 @@ import java.util.Map;
 import java.util.UUID;
 
 final class ParcelActions {
-    static final int DURATION = 20;
+    static final int DROP_DURATION = 20;
+    static final int PICKUP_DURATION = 10;
     private static final Map<UUID, Long> active = new HashMap<>();
     private static final AttributeModifier LOCK = new AttributeModifier(
             Xbgd.id("parcel_action"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -21,10 +22,14 @@ final class ParcelActions {
         return active.containsKey(player.getUUID()) || ShoreCapture.motion(player) != null;
     }
 
+    static int duration(boolean pickup) {
+        return pickup ? PICKUP_DURATION : DROP_DURATION;
+    }
+
     static void begin(ServerPlayer player, boolean pickup) {
         Showcase.stop(player);
         long now = player.level().getGameTime();
-        active.put(player.getUUID(), now + DURATION);
+        active.put(player.getUUID(), now + duration(pickup));
         for (var attribute : java.util.List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
             var instance = player.getAttribute(attribute);
             if (instance != null) instance.addTransientModifier(LOCK);
@@ -49,14 +54,15 @@ final class ParcelActions {
     static void drop(ServerPlayer player, int slot, int amount) {
         if (busy(player) || amount <= 0 || amount > 4096) return;
         var stacks = new ArrayList<ItemStack>();
-        if (slot == -1) {
+        var meal = MealState.Meal.fromSlot(slot);
+        if (meal != null) {
             var meals = Xbgd.state(player);
-            int count = meals.count(MealState.Meal.MUSHROOM_SOUP).min(java.math.BigInteger.valueOf(amount)).intValue();
+            int count = meals.count(meal).min(java.math.BigInteger.valueOf(amount)).intValue();
             for (int remaining = count; remaining > 0; remaining -= 64) {
-                stacks.add(new ItemStack(Xbgd.SOUP.get(), Math.min(remaining, 64)));
+                stacks.add(new ItemStack(meal.item(), Math.min(remaining, 64)));
             }
             if (GroundParcel.drop(player, stacks)) {
-                meals.subtract(MealState.Meal.MUSHROOM_SOUP, count);
+                meals.subtract(meal, count);
                 Xbgd.commit(player, meals);
             }
             return;

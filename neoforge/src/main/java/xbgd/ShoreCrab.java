@@ -61,6 +61,7 @@ final class ShoreCrab extends PathfinderMob {
         private static final double FLEE_SPEED = 1.65;
         private Player threat;
         private Path escape;
+        private long lastRush;
 
         FleePlayer() {
             setFlags(EnumSet.of(Flag.MOVE));
@@ -69,6 +70,7 @@ final class ShoreCrab extends PathfinderMob {
         @Override public boolean canUse() {
             threat = level().getNearestPlayer(getX(), getY(), getZ(), START_RADIUS,
                     entity -> entity instanceof Player player
+                            && ShoreApproach.rushingToward(player, ShoreCrab.this)
                             && ShoreCapture.startlesShoreLife(player) && hasLineOfSight(player));
             if (threat == null) return false;
             escape = findEscape();
@@ -76,16 +78,20 @@ final class ShoreCrab extends PathfinderMob {
         }
 
         @Override public void start() {
+            lastRush = level().getGameTime();
             entityData.set(FLEEING, true);
             navigation.moveTo(escape, FLEE_SPEED);
         }
 
         @Override public boolean canContinueToUse() {
             return threat != null && ShoreCapture.startlesShoreLife(threat)
-                    && distanceToSqr(threat) < CLEAR_RADIUS * CLEAR_RADIUS && !navigation.isDone();
+                    && distanceToSqr(threat) < CLEAR_RADIUS * CLEAR_RADIUS && !navigation.isDone()
+                    && level().getGameTime() - lastRush <= 6;
         }
 
         @Override public void tick() {
+            if (!ShoreApproach.rushingToward(threat, ShoreCrab.this)) return;
+            lastRush = level().getGameTime();
             // Reroute in short bursts when a pursuing player closes in.
             if (random.nextInt(6) != 0 || distanceToSqr(threat) > START_RADIUS * START_RADIUS) return;
             Path next = findEscape();

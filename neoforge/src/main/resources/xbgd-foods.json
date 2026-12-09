@@ -1,0 +1,832 @@
+[
+  {
+    "id": "mushroom_soup",
+    "strength": 30,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_1",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_10",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_100",
+    "strength": 60,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_101",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_102",
+    "strength": 80,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_103",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_104",
+    "strength": 190,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_105",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_106",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_107",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_108",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_109",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_110",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_111",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_112",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_113",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_117",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_118",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_119",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_12",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_120",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_121",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_122",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_123",
+    "strength": 120,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_124",
+    "strength": 60,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_125",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_126",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_127",
+    "strength": 60,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_128",
+    "strength": 60,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_129",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_13",
+    "strength": 140,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_130",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_131",
+    "strength": 150,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_132",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_133",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_134",
+    "strength": 160,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_135",
+    "strength": 190,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_136",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_137",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_138",
+    "strength": 190,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_139",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_14",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_140",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_141",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_142",
+    "strength": 60,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_143",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_144",
+    "strength": 60,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_145",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_146",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_147",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_148",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_149",
+    "strength": 60,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_15",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_150",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_151",
+    "strength": 60,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_152",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_153",
+    "strength": 60,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_154",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_155",
+    "strength": 140,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_156",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_157",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_158",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_159",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_16",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_160",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_161",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_162",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_163",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_164",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_165",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_166",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_17",
+    "strength": 50,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_18",
+    "strength": 30,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_19",
+    "strength": 110,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_2",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_20",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_21",
+    "strength": 50,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_22",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_23",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_24",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_26",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_28",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_29",
+    "strength": 140,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_3",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_30",
+    "strength": 30,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_31",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_32",
+    "strength": 100,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_33",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_34",
+    "strength": 30,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_35",
+    "strength": 50,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_36",
+    "strength": 110,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_37",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_38",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_39",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_4",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_40",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_41",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_42",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_44",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_45",
+    "strength": 50,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_46",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_47",
+    "strength": 60,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_48",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_49",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_5",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_50",
+    "strength": 100,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_51",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_52",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_53",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_54",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_55",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_57",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_58",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_59",
+    "strength": 50,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_6",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_60",
+    "strength": 30,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_62",
+    "strength": 30,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_63",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_64",
+    "strength": 30,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_65",
+    "strength": 60,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_67",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_68",
+    "strength": 50,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_69",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_7",
+    "strength": 140,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_70",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_71",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_72",
+    "strength": 35,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_73",
+    "strength": 50,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_74",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_75",
+    "strength": 30,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_76",
+    "strength": 50,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_77",
+    "strength": 110,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_78",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_79",
+    "strength": 130,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_8",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_80",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_81",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_82",
+    "strength": 60,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_83",
+    "strength": 40,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_84",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_85",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_86",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_87",
+    "strength": 110,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_88",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_89",
+    "strength": 110,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_9",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_90",
+    "strength": 180,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_91",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_recipe_92",
+    "strength": 60,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_93",
+    "strength": 45,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_94",
+    "strength": 110,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_95",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_96",
+    "strength": 60,
+    "quality": 2
+  },
+  {
+    "id": "dish_recipe_97",
+    "strength": 110,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_98",
+    "strength": 90,
+    "quality": 3
+  },
+  {
+    "id": "dish_recipe_99",
+    "strength": 70,
+    "quality": 3
+  },
+  {
+    "id": "dish_standalone_15207",
+    "strength": 10,
+    "quality": 0
+  },
+  {
+    "id": "dish_standalone_37749",
+    "strength": 10,
+    "quality": 0
+  },
+  {
+    "id": "dish_standalone_48178",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_standalone_50741",
+    "strength": 170,
+    "quality": 4
+  },
+  {
+    "id": "dish_standalone_52765",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_standalone_55046",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_standalone_64392",
+    "strength": 10,
+    "quality": 0
+  },
+  {
+    "id": "dish_standalone_76413",
+    "strength": 80,
+    "quality": 3
+  },
+  {
+    "id": "dish_standalone_78550",
+    "strength": 10,
+    "quality": 0
+  }
+]

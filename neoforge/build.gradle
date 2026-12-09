@@ -25,3 +25,6 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 if (providers.gradleProperty('mealSmoke').isPresent()) {
     sourceSets.main.java.srcDir 'src/smoke/java'
 }
+if (providers.gradleProperty('parcelSmoke').isPresent()) {
+    sourceSets.main.resources.srcDir 'src/smoke/parcel-resources'
+}

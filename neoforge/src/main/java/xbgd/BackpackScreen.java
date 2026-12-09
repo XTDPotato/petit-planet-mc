@@ -127,6 +127,14 @@ final class BackpackScreen extends Screen {
     private final HashMap<String, Float> hoverAmounts = new HashMap<>();
     private int quantity = 1;
     private boolean choosingQuantity;
+    private boolean quantityDragging;
+    private Hit quantitySliderBounds;
+    private Hit quantityMinusBounds;
+    private Hit quantityPlusBounds;
+    private int quantitySliderMinX;
+    private int quantitySliderMaxX;
+    private int quantitySliderY;
+    private int quantitySliderSag;
     private int left;
     private int listBottom;
     private int detailLeft;
@@ -169,14 +177,16 @@ final class BackpackScreen extends Screen {
         if (closing >= 0 && now - closing >= 220 && minecraft.screen == this) super.onClose();
     }
 
-    int panelWidth() { return Math.min(218, Math.max(126, width * 34 / 100)); }
-    int stride() { return (panelWidth() - 34) / 4; }
+    int panelWidth() { return Math.min(Math.min(218, Math.max(126, width * 34 / 100)), 34 + 4 * stride()); }
+    int stride() { return Math.max(1, (height - 53) / 9); }
 
     private List<Entry> entries() {
         var list = new ArrayList<Entry>();
         if (category == Category.FOOD && includes("meals")) {
-            var count = MealNetwork.clientState.count(MealState.Meal.MUSHROOM_SOUP);
-            if (count.signum() > 0) list.add(new Entry(-1, new ItemStack(Xbgd.SOUP.get()), count));
+            for (var meal : MealState.Meal.values()) {
+                var count = MealNetwork.clientState.count(meal);
+                if (count.signum() > 0) list.add(new Entry(meal.slotId(), new ItemStack(meal.item()), count));
+            }
         }
         for (var entry : MealNetwork.clientBackpack.entries()) {
             if (ToolWheel.isTool(entry.stack())) continue;
@@ -190,7 +200,7 @@ final class BackpackScreen extends Screen {
         switch (sort) {
             case DEFAULT -> { if (descending) Collections.reverse(list); }
             case RARITY -> {
-                var order = Comparator.comparing((Entry entry) -> entry.stack().getRarity());
+                var order = Comparator.comparingInt((Entry entry) -> quality(entry.stack()));
                 list.sort(descending ? order.reversed() : order);
             }
             case PRICE -> {
@@ -255,9 +265,9 @@ final class BackpackScreen extends Screen {
         selected = entry;
         quantity = 1;
         choosingQuantity = false;
-        if (mealsOpen && entry.slot() == -1
-                && !MealNetwork.clientState.carries(MealState.Meal.MUSHROOM_SOUP)) {
-            MealNetwork.send(MealNetwork.Action.CARRY, MealState.Meal.MUSHROOM_SOUP.ordinal());
+        var meal = MealState.Meal.fromSlot(entry.slot());
+        if (mealsOpen && meal != null && !MealNetwork.clientState.carries(meal)) {
+            MealNetwork.send(MealNetwork.Action.CARRY, meal.ordinal());
         }
     }
 
@@ -304,35 +314,40 @@ final class BackpackScreen extends Screen {
         int stride = stride();
         int topY = 28;
         int viewport = Math.max(1, listBottom - topY);
-        int rows = Math.max((entries.size() + 3) / 4, viewport / stride);
-        scroll.advance(now, Math.max(0, rows * stride - viewport));
-        int radius = Math.min(19, stride / 2 - 4);
+        int columnsStep = (panel - 34) / 4;
+        int rows = Math.max((entries.size() + 3) / 4, 9);
+        double rowHeight = viewport / 9.0;
+        scroll.advance(now, (rows - 9) * rowHeight);
+        int radius = Math.max(3, Math.min(columnsStep, stride) / 2 - 2);
         gui.enableScissor(Math.max(0, Math.min(width, left)), topY, Math.min(width, gridRight), Math.max(topY, listBottom));
         for (int i = 0; i < rows * 4; i++) {
-            int cx = left + 6 + stride / 2 + (i % 4) * stride;
-            int cy = topY + stride / 2 + (i / 4) * stride - (int) scroll.position();
+            int cx = left + 6 + columnsStep / 2 + (i % 4) * columnsStep;
+            int cy = topY + (int)Math.floor((i / 4 + 0.5) * rowHeight - scroll.position());
             if (cy + radius < topY || cy - radius - 6 >= listBottom) continue;
             if (i < entries.size()) {
                 var entry = entries.get(i);
                 if (selected != null && entry.slot() == selected.slot()
                         && ItemStack.isSameItemSameComponents(entry.stack(), selected.stack())) {
                     selected = entry;
-                    MealArt.disc(gui, cx, cy, radius + 2, MealArt.LIGHT);
+                        float pulse = (float) ((Math.sin((now - selectedAt) / 760.0 * Math.PI * 2) + 1) * 0.5);
+                        int pulseRadius = radius + 2 + Math.round(1.5f * pulse);
+                        MealArt.ring(gui, cx, cy, pulseRadius, 2, MealArt.LIGHT);
                 }
-                MealArt.disc(gui, cx, cy, radius, 0xFFC9C8BD);
+                    MealArt.disc(gui, cx, cy, radius, qualityColor(entry.stack()));
                 boolean showCount = entry.count().compareTo(BigInteger.ONE) > 0;
-                int iconSize = Math.max(10, radius * 2 - (showCount ? 5 : 2));
-                drawItem(gui, entry.stack(), cx, cy + (showCount ? 3 : 0), iconSize);
-                if (entry.slot() == -1 && MealNetwork.clientState.carries(MealState.Meal.MUSHROOM_SOUP)) {
+                    int iconSize = Math.max(10, radius * 2 - 4);
+                    drawItem(gui, entry.stack(), cx, cy, iconSize);
+                var meal = MealState.Meal.fromSlot(entry.slot());
+                if (meal != null && MealNetwork.clientState.carries(meal)) {
                     gui.pose().pushPose();
                     gui.pose().translate(0, 0, 180);
-                    MealArt.icon(gui, "check", cx + radius - 9, cy + radius - 9, 11);
+                    MealArt.icon(gui, "check", cx + radius - 9, cy - radius + 1, 11);
                     gui.pose().popPose();
                 }
-                if (showCount) drawCount(gui, entry.count(), cx, cy - radius - 3, stride - 4);
+                if (showCount) drawCount(gui, entry.count(), cx + radius - 1, cy + radius - 9, stride - 4);
                 int top = Math.max(topY, cy - radius - 3);
                 hits.add(new Hit(cx - radius - 2, top, radius * 2 + 4, Math.min(listBottom, cy + radius + 1) - top, () -> select(entry)));
-            }
+            } else drawEmptySlot(gui, cx, cy, radius);
         }
         gui.disableScissor();
         footer(gui, panel, partial);
@@ -349,6 +364,30 @@ final class BackpackScreen extends Screen {
             gui.renderTooltip(font, Component.translatable("screen.xbgd.backpack.filter",
                     filterTitle(filters.getOrDefault(category, ALL))), mx, my);
         }
+    }
+
+    static int quality(ItemStack stack) {
+        var meal = MealState.Meal.of(stack);
+        return meal == null ? stack.getRarity().ordinal() : meal.quality;
+    }
+
+    static int qualityColor(ItemStack stack) {
+        return switch (quality(stack)) {
+            case 1 -> 0xFF83A96E;
+            case 2 -> 0xFF84B5BB;
+            case 3 -> 0xFFB47BC5;
+            case 4 -> 0xFFD6A953;
+            default -> 0xFFC9C8BD;
+        };
+    }
+
+    private void drawEmptySlot(GuiGraphics gui, int x, int y, int radius) {
+        MealArt.disc(gui, x, y, radius, 0x55342D28);
+        MealArt.ring(gui, x, y, radius - 2, 1, 0xFF9B9481);
+        gui.fill(x - 1, y - 3, x + 1, y - 1, 0xFFD0C9B5);
+        gui.fill(x - 3, y - 1, x - 1, y + 1, 0xFFD0C9B5);
+        gui.fill(x + 1, y - 1, x + 3, y + 1, 0xFFD0C9B5);
+        gui.fill(x - 1, y + 1, x + 1, y + 3, 0xFFD0C9B5);
     }
 
     private Component categoryRail(GuiGraphics gui, int panel) {
@@ -665,7 +704,7 @@ final class BackpackScreen extends Screen {
     }
 
     private void drawCount(GuiGraphics gui, BigInteger count, int center, int top, int maxWidth) {
-        float scale = 0.75f;
+        float scale = 0.68f;
         int limit = (int)((maxWidth - 4) / scale);
         String label = count.toString();
         if (font.width(label) > limit) label = font.plainSubstrByWidth(label, limit - font.width("+")) + "+";
@@ -673,8 +712,8 @@ final class BackpackScreen extends Screen {
         int badgeWidth = (int)Math.ceil(textWidth * scale) + 5;
         gui.pose().pushPose();
         gui.pose().translate(center, top, 120);
-        MealArt.roundedPanel(gui, -badgeWidth / 2, 0, badgeWidth, 9, 3, MealArt.DARK);
-        gui.pose().translate(-textWidth * scale / 2, 1, 0);
+        MealArt.roundedPanel(gui, -badgeWidth, 0, badgeWidth, 9, 3, MealArt.DARK);
+        gui.pose().translate(-textWidth * scale - 2, 1, 0);
         gui.pose().scale(scale, scale, 1);
         gui.drawString(font, label, 0, 0, MealArt.LIGHT, false);
         gui.pose().popPose();
@@ -693,12 +732,14 @@ final class BackpackScreen extends Screen {
         int w = Math.min(138, Math.max(70, width - panel - 12));
         float shown = MealArt.springIn((now - selectedAt) / 290f);
         int x = left - Math.round((w - 3) * shown);
-        int h = choosingQuantity ? 151 : 145;
+        boolean food = category == Category.FOOD;
+        boolean dish = MealState.Meal.fromSlot(selected.slot()) != null;
+        int h = choosingQuantity ? 198 : food ? 166 : 145;
         int y = Math.max(28, (height - h) / 2);
         detailLeft = x;
         detailTop = y;
         detailBottom = y + h;
-        MealArt.roundedPanel(gui, x, y, w + 17, 107, 30, MealArt.PANEL);
+        MealArt.roundedPanel(gui, x, y, w + 17, h, 18, MealArt.PANEL);
         drawItem(gui, selected.stack(), x + w / 2, y + 23, 41);
         int center = x + w / 2;
         drawLabel(gui, selected.stack().getHoverName(), center, y + 47, w - 12, MealArt.TEXT, false);
@@ -713,22 +754,125 @@ final class BackpackScreen extends Screen {
         int max = selected.count().min(BigInteger.valueOf(4096)).intValue();
         int buttonX = x + w / 7;
         int buttonW = w - 2 * (w / 7);
+        boolean crop = selected.slot() < -1 && Showcase.isCrop(selected.stack());
         if (choosingQuantity) {
             quantity = Math.clamp(quantity, 1, Math.max(1, max));
-            button(gui, "−", buttonX, y + 94, 17, 18, () -> quantity = Math.max(1, quantity - 1));
-            button(gui, "+", buttonX + buttonW - 17, y + 94, 17, 18, () -> quantity = Math.min(max, quantity + 1));
-            drawLabel(gui, Component.literal(Integer.toString(quantity)), center, y + 100, w - 54, MealArt.TEXT, false);
-            button(gui, "screen.xbgd.drop", buttonX, y + 113, buttonW, 17, this::drop);
-            button(gui, "screen.xbgd.cancel", buttonX, y + 132, buttonW, 17, () -> choosingQuantity = false);
+            drawQuantitySlider(gui, x, y, w, max, now, mouseX, mouseY);
+            button(gui, "screen.xbgd.drop", buttonX, y + 151, buttonW, 17, this::drop);
+            button(gui, "screen.xbgd.cancel", buttonX, y + 171, buttonW, 17, () -> choosingQuantity = false);
         } else {
-            button(gui, "screen.xbgd.drop", buttonX, y + 99, buttonW, 18, () -> {
-                if (max > 1) choosingQuantity = true;
-                else drop();
-            });
-            if (selected.stack().is(Xbgd.SPECIMEN.get()) || selected.stack().is(Xbgd.SOUP.get())) {
-                button(gui, selected.slot() == -1 ? "screen.xbgd.hold" : "screen.xbgd.showcase",
-                        buttonX, y + 120, buttonW, 18, this::showcase);
+            if (food && dish) {
+                button(gui, "screen.xbgd.eat", buttonX, y + 98, buttonW, 18,
+                        () -> MealNetwork.send(MealNetwork.Action.EAT_ITEM, selected.slot()));
+                button(gui, "screen.xbgd.decorate", buttonX, y + 119, buttonW, 18, this::beginDrop);
+                button(gui, "screen.xbgd.hold", buttonX, y + 140, buttonW, 18, this::showcase);
+            } else if (crop || Showcase.isFood(selected.stack())) {
+                button(gui, "screen.xbgd.drop", buttonX, y + 99, buttonW, 18, this::beginDrop);
+                button(gui, "screen.xbgd.hold", buttonX, y + 120, buttonW, 18, this::showcase);
+            } else {
+                button(gui, "screen.xbgd.drop", buttonX, y + 99, buttonW, 18, this::beginDrop);
+                if (selected.stack().is(Xbgd.SPECIMEN.get())) {
+                    button(gui, "screen.xbgd.showcase", buttonX, y + 120, buttonW, 18, this::showcase);
+                }
             }
+        }
+    }
+
+    private void drawQuantitySlider(GuiGraphics gui, int x, int y, int w,
+                                    int max, long now, int mx, int my) {
+        quantitySliderMinX = x + 20;
+        quantitySliderMaxX = x + w - 20;
+        quantitySliderY = y + 128;
+        quantitySliderSag = 10;
+        int span = quantitySliderMaxX - quantitySliderMinX;
+        quantitySliderBounds = new Hit(quantitySliderMinX - 8, quantitySliderY - 8,
+                span + 17, quantitySliderSag + 17, null);
+        quantityMinusBounds = new Hit(quantitySliderMinX - 12, quantitySliderY - 12, 24, 24, null);
+        quantityPlusBounds = new Hit(quantitySliderMaxX - 12, quantitySliderY - 12, 24, 24, null);
+
+        float progress = max <= 1 ? 0 : (quantity - 1f) / (max - 1f);
+        int knobX = quantitySliderMinX + Math.round(span * progress);
+        int knobY = sliderY(progress);
+        for (int step = 0; step <= 40; step++) {
+            float t = step / 40f;
+            int px = quantitySliderMinX + Math.round(span * t);
+            int py = sliderY(t);
+            MealArt.disc(gui, px, py, 6, 0xFF494641);
+            if (t <= progress) MealArt.disc(gui, px, py, 4, MENU_GOLD);
+        }
+
+        boolean atMinimum = quantity <= 1;
+        boolean atMaximum = quantity >= max;
+        drawQuantityStep(gui, quantitySliderMinX, quantitySliderY, false, atMinimum,
+                quantityMinusBounds.contains(mx, my));
+        drawQuantityStep(gui, quantitySliderMaxX, quantitySliderY, true, atMaximum,
+                quantityPlusBounds.contains(mx, my));
+
+        boolean overKnob = Math.hypot(mx - knobX, my - knobY) <= 13;
+        float hover = hover("quantity_knob", overKnob);
+        float scale = 1 + 0.08f * hover;
+        gui.pose().pushPose();
+        gui.pose().translate(knobX, knobY, 0);
+        gui.pose().scale(scale, scale, 1);
+        gui.pose().translate(-knobX, -knobY, 0);
+        MealArt.disc(gui, knobX, knobY, 11, MENU_GOLD);
+        MealArt.disc(gui, knobX, knobY, 8, blend(0xFFD1A32B, 0xFFFFF1A8, hover));
+        gui.pose().popPose();
+        drawQuantityBubble(gui, knobX, knobY - 28, quantity);
+    }
+
+    private int sliderY(float progress) {
+        return quantitySliderY + Math.round(quantitySliderSag * (float) Math.sin(Math.PI * progress));
+    }
+
+    private void drawQuantityStep(GuiGraphics gui, int x, int y, boolean plus, boolean disabled, boolean over) {
+        float opacity = disabled ? 0.5f : 1f;
+        float scale = 1 + 0.05f * (over && !disabled ? 1 : 0);
+        gui.pose().pushPose();
+        gui.pose().translate(x, y, 0);
+        gui.pose().scale(scale, scale, 1);
+        gui.pose().translate(-x, -y, 0);
+        MealArt.disc(gui, x, y, 12, ToolWheel.color(0xFF37332F, opacity));
+        int ink = ToolWheel.color(MealArt.LIGHT, opacity);
+        gui.fill(x - 5, y - 1, x + 6, y + 2, ink);
+        if (plus) gui.fill(x - 1, y - 5, x + 2, y + 6, ink);
+        gui.pose().popPose();
+    }
+
+    private void drawQuantityBubble(GuiGraphics gui, int x, int y, int value) {
+        gui.pose().pushPose();
+        gui.pose().translate(x, y, 0);
+        MealArt.disc(gui, 0, -2, 12, MENU_GOLD);
+        gui.fill(-5, 7, 6, 10, MENU_GOLD);
+        gui.fill(-4, 9, 5, 11, MENU_GOLD);
+        String text = Integer.toString(value);
+        int textX = -font.width(text) / 2;
+        gui.drawString(font, text, textX, -7, MealArt.LIGHT, false);
+        gui.drawString(font, text, textX + 1, -7, MealArt.LIGHT, false);
+        gui.pose().popPose();
+    }
+
+    private void updateQuantity(double mouseX) {
+        if (selected == null) return;
+        int max = selected.count().min(BigInteger.valueOf(4096)).intValue();
+        if (max <= 1) {
+            quantity = 1;
+            return;
+        }
+        float progress = (float) Math.clamp((mouseX - quantitySliderMinX)
+                / (quantitySliderMaxX - quantitySliderMinX), 0, 1);
+        quantity = Math.clamp(1 + Math.round(progress * (max - 1)), 1, max);
+    }
+
+    private void beginDrop() {
+        if (selected == null) return;
+        int max = selected.count().min(BigInteger.valueOf(4096)).intValue();
+        if (max > 1) {
+            quantity = Math.clamp(quantity, 1, max);
+            choosingQuantity = true;
+        } else {
+            quantity = 1;
+            drop();
         }
     }
 
@@ -752,6 +896,22 @@ final class BackpackScreen extends Screen {
 
     @Override public boolean mouseClicked(double x, double y, int button) {
         if (closing >= 0 || pendingAction != null || button != 0) return true;
+        if (choosingQuantity && quantityMinusBounds != null && quantityMinusBounds.contains(x, y)) {
+            if (quantity > 1) quantity--;
+            return true;
+        }
+        if (choosingQuantity && quantityPlusBounds != null && quantityPlusBounds.contains(x, y)) {
+            if (selected != null) {
+                int max = selected.count().min(BigInteger.valueOf(4096)).intValue();
+                if (quantity < max) quantity++;
+            }
+            return true;
+        }
+        if (choosingQuantity && quantitySliderBounds != null && quantitySliderBounds.contains(x, y)) {
+            quantityDragging = true;
+            updateQuantity(x);
+            return true;
+        }
         if (menu != null) {
             double mx = menuX(x);
             double my = menuY(y);
@@ -796,6 +956,10 @@ final class BackpackScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (button == 0 && quantityDragging && choosingQuantity) {
+            updateQuantity(x);
+            return true;
+        }
         if (button != 0 || closing >= 0 || pressedScroll == null) return super.mouseDragged(x, y, button, dx, dy);
         double localY = pressedScroll == filterScroll ? menuY(y) : y;
         if (!dragging && Math.abs(localY - pressY) > 3) {
@@ -808,6 +972,10 @@ final class BackpackScreen extends Screen {
     }
 
     @Override public boolean mouseReleased(double x, double y, int button) {
+        if (button == 0 && quantityDragging) {
+            quantityDragging = false;
+            return true;
+        }
         if (button != 0 || pressedScroll == null) return super.mouseReleased(x, y, button);
         if (pressedScroll == filterScroll) {
             x = menuX(x);

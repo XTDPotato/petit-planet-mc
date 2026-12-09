@@ -10,15 +10,48 @@ public final class MealState {
     public static final int SLOT_COUNT = 3;
     public static final int CATCH_COST = 2;
 
-    public enum Meal {
-        MUSHROOM_SOUP("mushroom_soup", 30);
-
+    public static final class Meal {
+        private static final java.util.Map<String, Meal> byId = new java.util.LinkedHashMap<>();
+        private static final Meal[] catalog;
+        static {
+            try (var reader = new java.io.InputStreamReader(java.util.Objects.requireNonNull(
+                    Meal.class.getResourceAsStream("/xbgd-foods.json")), java.nio.charset.StandardCharsets.UTF_8)) {
+                for (var node : com.google.gson.JsonParser.parseReader(reader).getAsJsonArray()) {
+                    var obj = node.getAsJsonObject();
+                    var meal = new Meal(obj.get("id").getAsString(), obj.get("strength").getAsInt(),
+                            obj.get("quality").getAsInt(), byId.size());
+                    byId.put(meal.id, meal);
+                }
+                catalog = byId.values().toArray(Meal[]::new);
+            } catch (java.io.IOException ex) {
+                throw new ExceptionInInitializerError(ex);
+            }
+        }
+        public static final Meal MUSHROOM_SOUP = byId.get("mushroom_soup");
         public final String id;
         public final int strength;
+        final int quality;
+        private final int index;
 
-        Meal(String id, int strength) {
+        Meal(String id, int strength, int quality, int index) {
             this.id = id;
             this.strength = strength;
+            this.quality = quality;
+            this.index = index;
+        }
+        public int ordinal() { return index; }
+        public static Meal[] values() { return catalog.clone(); }
+        int slotId() { return this == MUSHROOM_SOUP ? -1 : index; }
+        static Meal fromSlot(int slot) {
+            if (slot == -1) return MUSHROOM_SOUP;
+            return slot > 0 && slot < catalog.length ? catalog[slot] : null;
+        }
+        static Meal of(net.minecraft.world.item.ItemStack stack) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+            return id.getNamespace().equals(Xbgd.ID) ? byId.get(id.getPath()) : null;
+        }
+        net.minecraft.world.item.Item item() {
+            return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(Xbgd.id(id));
         }
     }
 
@@ -77,15 +110,25 @@ public final class MealState {
     public boolean eat() {
         Meal meal = nextMeal();
         if (meal == null || strength > 0) return false;
-        counts[meal.ordinal()] = count(meal).subtract(BigInteger.ONE);
-        if (count(meal).signum() == 0) {
-            for (int index = 0; index < slots.length; index++) {
-                if (slots[index] == meal) remove(index);
-            }
-        }
+        consume(meal);
         capacity = meal.strength;
         strength = capacity;
         return true;
+    }
+
+    public boolean eat(Meal meal, boolean allowFull) {
+        if (meal == null || count(meal).signum() <= 0 || (strength > 0 && !allowFull)) return false;
+        consume(meal);
+        capacity = meal.strength;
+        strength = capacity;
+        return true;
+    }
+
+    private void consume(Meal meal) {
+        counts[meal.ordinal()] = count(meal).subtract(BigInteger.ONE);
+        if (count(meal).signum() == 0) {
+            for (int index = 0; index < slots.length; index++) if (slots[index] == meal) remove(index);
+        }
     }
 
     public boolean spend(int amount) {
@@ -94,11 +137,17 @@ public final class MealState {
         return true;
     }
 
+    public void restore(int amount) {
+        if (amount <= 0) return;
+        capacity = amount;
+        strength = amount;
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("strength", strength);
         tag.putInt("capacity", capacity);
-        for (Meal meal : Meal.values()) tag.putString(meal.id, count(meal).toString());
+        for (Meal meal : Meal.catalog) if (count(meal).signum() > 0) tag.putString(meal.id, count(meal).toString());
         for (int index = 0; index < slots.length; index++) {
             if (slots[index] != null) tag.putString("slot" + index, slots[index].id);
         }

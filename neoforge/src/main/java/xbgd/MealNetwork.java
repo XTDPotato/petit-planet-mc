@@ -13,18 +13,38 @@ final class MealNetwork {
     static MealState clientState = new MealState();
     static BackpackStorage clientBackpack = new BackpackStorage();
 
-    enum Action { EAT, CARRY, REMOVE, READY, RELEASE, CANCEL, PICKUP, SHOWCASE, STOW_SHOWCASE, PICKUP_NEARBY, EQUIP_TOOL }
+    enum Action { EAT, CARRY, REMOVE, READY, RELEASE, CANCEL, PICKUP, SHOWCASE, STOW_SHOWCASE, PICKUP_NEARBY, EQUIP_TOOL, CONFIRM_EAT, EAT_ITEM, EAT_HELD, CONFIRM_EAT_HELD }
 
-    record ShowcaseMotion(int playerId, ItemStack item, long start, boolean stowing) implements CustomPacketPayload {
+    record Dialog(String text, String accept, String cancel, int eatSlot) implements CustomPacketPayload {
+        Dialog(String text, String accept, String cancel, boolean eatSoup) {
+            this(text, accept, cancel, eatSoup ? -1 : 0);
+        }
+        static final Type<Dialog> TYPE = new Type<>(Xbgd.id("dialog"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Dialog> CODEC = StreamCodec.of(
+                (buf, msg) -> {
+                    buf.writeUtf(msg.text, 4096);
+                    buf.writeUtf(msg.accept, 128);
+                    buf.writeUtf(msg.cancel, 128);
+                    buf.writeVarInt(msg.eatSlot);
+                },
+                buf -> new Dialog(buf.readUtf(4096), buf.readUtf(128), buf.readUtf(128), buf.readVarInt()));
+        boolean eatSoup() { return eatSlot == -1; }
+        @Override public Type<Dialog> type() { return TYPE; }
+    }
+
+    record ShowcaseMotion(int playerId, int slot, ItemStack item, long count, long start, int phase) implements CustomPacketPayload {
         static final Type<ShowcaseMotion> TYPE = new Type<>(Xbgd.id("showcase_motion"));
         static final StreamCodec<RegistryFriendlyByteBuf, ShowcaseMotion> CODEC = StreamCodec.of(
                 (buf, msg) -> {
                     buf.writeVarInt(msg.playerId);
+                    buf.writeVarInt(msg.slot);
                     ItemStack.STREAM_CODEC.encode(buf, msg.item);
+                    buf.writeVarLong(msg.count);
                     buf.writeVarLong(msg.start);
-                    buf.writeBoolean(msg.stowing);
+                    buf.writeVarInt(msg.phase);
                 },
-                buf -> new ShowcaseMotion(buf.readVarInt(), ItemStack.STREAM_CODEC.decode(buf), buf.readVarLong(), buf.readBoolean()));
+                buf -> new ShowcaseMotion(buf.readVarInt(), buf.readVarInt(), ItemStack.STREAM_CODEC.decode(buf),
+                        buf.readVarLong(), buf.readVarLong(), buf.readVarInt()));
 
         @Override public Type<ShowcaseMotion> type() { return TYPE; }
     }
@@ -66,6 +86,18 @@ final class MealNetwork {
         @Override public Type<Snapshot> type() { return TYPE; }
     }
 
+    record ExhaustionMotion(int playerId, long start) implements CustomPacketPayload {
+        static final Type<ExhaustionMotion> TYPE = new Type<>(Xbgd.id("exhaustion_motion"));
+        static final StreamCodec<RegistryFriendlyByteBuf, ExhaustionMotion> CODEC = StreamCodec.of(
+                (buffer, message) -> {
+                    buffer.writeVarInt(message.playerId);
+                    buffer.writeVarLong(message.start);
+                },
+                buffer -> new ExhaustionMotion(buffer.readVarInt(), buffer.readVarLong()));
+
+        @Override public Type<ExhaustionMotion> type() { return TYPE; }
+    }
+
     record TongsSnapshot(int playerId, int toolSlot, TongsMotion motion) implements CustomPacketPayload {
         static final Type<TongsSnapshot> TYPE = new Type<>(Xbgd.id("tongs_motion"));
         static final StreamCodec<RegistryFriendlyByteBuf, TongsSnapshot> CODEC = StreamCodec.of(
@@ -85,7 +117,7 @@ final class MealNetwork {
     }
 
     static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("5");
+        var registrar = event.registrar("7");
         registrar.playToServer(Request.TYPE, Request.CODEC, (request, context) -> {
             if (!(context.player() instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator()) return;
             switch (request.action) {
@@ -99,6 +131,10 @@ final class MealNetwork {
                 case EQUIP_TOOL -> BackpackTools.equip(player, request.value());
                 case SHOWCASE -> Showcase.start(player, request.value());
                 case STOW_SHOWCASE -> Showcase.stop(player);
+                case CONFIRM_EAT -> Xbgd.confirmFullMeal(player, request.value());
+                case EAT_ITEM -> Xbgd.eatBackpackMeal(player, request.value());
+                case EAT_HELD -> Xbgd.eatHeldItem(player, request.value(), false);
+                case CONFIRM_EAT_HELD -> Xbgd.eatHeldItem(player, request.value(), true);
                 default -> Xbgd.handleMeal(player, request);
             }
         });
@@ -109,6 +145,8 @@ final class MealNetwork {
         });
         registrar.playToClient(TongsSnapshot.TYPE, TongsSnapshot.CODEC,
                 (snapshot, context) -> ClientTongs.sync(snapshot));
+        registrar.playToClient(ExhaustionMotion.TYPE, ExhaustionMotion.CODEC,
+                (motion, context) -> ClientExhaustion.sync(motion));
         registrar.playToServer(DropRequest.TYPE, DropRequest.CODEC, (request, context) -> {
             if (context.player() instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) {
                 ParcelActions.drop(player, request.slot, request.amount);
@@ -117,6 +155,7 @@ final class MealNetwork {
         registrar.playToClient(ParcelMotion.TYPE, ParcelMotion.CODEC,
                 (motion, context) -> ClientParcels.sync(motion));
         registrar.playToClient(ShowcaseMotion.TYPE, ShowcaseMotion.CODEC, (motion, context) -> ClientShowcase.sync(motion));
+        registrar.playToClient(Dialog.TYPE, Dialog.CODEC, (dialog, context) -> ClientDialogScreen.open(dialog));
     }
 
     static void send(Action action, int value) {
@@ -127,16 +166,20 @@ final class MealNetwork {
         PacketDistributor.sendToServer(new DropRequest(slot, amount));
     }
 
+    static void openDialog(ServerPlayer player, Dialog dialog) {
+        PacketDistributor.sendToPlayer(player, dialog);
+    }
+
     static void syncParcel(ServerPlayer player, long start, boolean pickup) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ParcelMotion(player.getId(), start, pickup));
     }
 
-    static void syncShowcase(ServerPlayer player, ItemStack item, long start, boolean stowing) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ShowcaseMotion(player.getId(), item, start, stowing));
+    static void syncShowcase(ServerPlayer player, int slot, ItemStack item, long count, long start, int phase) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ShowcaseMotion(player.getId(), slot, item, count, start, phase));
     }
 
-    static void trackShowcase(ServerPlayer observer, ServerPlayer player, ItemStack item, long start) {
-        PacketDistributor.sendToPlayer(observer, new ShowcaseMotion(player.getId(), item, start, false));
+    static void trackShowcase(ServerPlayer observer, ServerPlayer player, int slot, ItemStack item, long count, long start, int phase) {
+        PacketDistributor.sendToPlayer(observer, new ShowcaseMotion(player.getId(), slot, item, count, start, phase));
     }
 
     static void sync(ServerPlayer player, MealState state) {
@@ -148,6 +191,15 @@ final class MealNetwork {
     static void syncTongs(ServerPlayer player, TongsMotion motion) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
                 new TongsSnapshot(player.getId(), BackpackTools.anchorSlot(player), motion));
+    }
+
+    static void syncExhaustion(ServerPlayer player, long start) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+                new ExhaustionMotion(player.getId(), start));
+    }
+
+    static void trackExhaustion(ServerPlayer observer, ServerPlayer target, long start) {
+        PacketDistributor.sendToPlayer(observer, new ExhaustionMotion(target.getId(), start));
     }
 
     static void trackTongs(ServerPlayer observer, ServerPlayer target) {

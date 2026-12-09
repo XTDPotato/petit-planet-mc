@@ -25,7 +25,7 @@ final class ToolWheelScreen extends Screen {
     private final long opened = Util.getMillis();
     private final Spring[] hoverMotion = new Spring[SLOTS];
     private final Spring[] positions = new Spring[SLOTS];
-    private final Spring pointer = new Spring(-Math.PI / 2);
+    private double pointerAngle = -Math.PI / 2;
     private long lastFrame = opened;
     private long closed = -1;
     private final float[] closingScale = new float[SLOTS];
@@ -173,6 +173,9 @@ final class ToolWheelScreen extends Screen {
         if (closed >= 0) return;
         cursorX = x;
         cursorY = y;
+        double dx = x - width / 2.0;
+        double dy = y - height / 2.0;
+        if (dx * dx + dy * dy >= 1) pointerAngle = Math.atan2(dy, dx);
         updateHover(Util.getMillis());
     }
 
@@ -244,13 +247,16 @@ final class ToolWheelScreen extends Screen {
         ring(gui, ring, Math.max(2, r / 7), ToolWheel.color(0x35FCF7D7, alpha));
         for (int i = 0; i < SLOTS; i++) hoverMotion[i].step(i == hover && closed < 0 ? 1 : 0, dt);
         if (hover >= 0) {
-            pointer.step(closestAngle(pointer.value, angle(hover)), dt);
             float emphasis = Math.clamp((float) hoverMotion[hover].value, 0, 1);
             pose.pushPose();
-            pose.mulPose(Axis.ZP.rotation((float) pointer.value));
+            pose.mulPose(Axis.ZP.rotation((float) angle(hover)));
             wedge(gui, ring, wheelRadius, r, alpha * emphasis);
             pose.popPose();
         }
+        pose.pushPose();
+        pose.mulPose(Axis.ZP.rotation((float) pointerAngle));
+        drawPointer(gui, ring, r, alpha);
+        pose.popPose();
         for (int index = 0; index < SLOTS; index++) {
             var tool = order[index];
             Spring position = positions[tool.ordinal()];
@@ -277,8 +283,9 @@ final class ToolWheelScreen extends Screen {
                           int index, float size, float alpha, float emphasis, boolean label) {
         var player = minecraft.player;
         int itemSlot = tool.find(player);
-        boolean available = itemSlot != -1 || (tool == ToolWheel.Tool.HAND && ClientTongs.equipped(player));
-        boolean selected = tool == ToolWheel.held(player);
+        boolean displaying = ClientShowcase.visible(player);
+        boolean available = itemSlot != -1 || (tool.action() == ToolWheel.Tool.HAND && (ClientTongs.equipped(player) || displaying));
+        boolean selected = !displaying && tool == ToolWheel.held(player);
         var stored = itemSlot < -1 ? MealNetwork.clientBackpack.get(itemSlot) : null;
         var stack = stored != null ? stored.stack() : itemSlot >= 0 ? player.getInventory().getItem(itemSlot) : ItemStack.EMPTY;
         var pose = gui.pose();
@@ -291,13 +298,7 @@ final class ToolWheelScreen extends Screen {
         MealArt.disc(gui, 0, 0, r - Math.max(1, r / 11), ToolWheel.color(fill, alpha));
         int iconSize = Math.round(r * 1.45f);
         gui.setColor(1, 1, 1, alpha * (available ? 1 : 0.43f));
-        if (tool == ToolWheel.Tool.EMPTY && !stack.isEmpty()) {
-            pose.pushPose();
-            pose.translate(-iconSize / 2.0, -iconSize / 2.0, 0);
-            pose.scale(iconSize / 16f, iconSize / 16f, 1);
-            gui.renderItem(stack, 0, 0);
-            pose.popPose();
-        } else MealArt.icon(gui, "wheel/" + tool.icon(), -iconSize / 2, -iconSize / 2, iconSize);
+        MealArt.icon(gui, "wheel/" + tool.icon(), -iconSize / 2, -iconSize / 2, iconSize);
         gui.setColor(1, 1, 1, 1);
         if (selected) {
             int bx = (int) Math.round(-Math.cos(angle(index)) * (r - 1));
@@ -331,8 +332,6 @@ final class ToolWheelScreen extends Screen {
         return 0xFF000000 | red << 16 | green << 8 | blue;
     }
 
-    private static double closestAngle(double from, double to) { return from + Math.IEEEremainder(to - from, 2 * Math.PI); }
-
     private static void ring(GuiGraphics gui, int radius, int thickness, int color) {
         int inner = radius - thickness;
         for (int y = -radius; y <= radius; y++) {
@@ -357,9 +356,17 @@ final class ToolWheelScreen extends Screen {
             gui.fill(start, y, Math.min(start + Math.max(2, r / 5), end), y + 1,
                     ToolWheel.color(ToolWheel.YELLOW, alpha));
         }
-        int x = inner - r / 2;
-        for (int y = -r / 5; y <= r / 5; y++) {
-            gui.fill(x - r / 6, y, x + r / 5 - Math.abs(y), y + 1, ToolWheel.color(ToolWheel.YELLOW, alpha));
+    }
+
+    private static void drawPointer(GuiGraphics gui, int ring, int r, float alpha) {
+        int x = ring - r / 2;
+        int half = Math.max(2, Math.round(r * 0.24f));
+        int color = ToolWheel.color(0xFFF4E580, alpha);
+        for (int y = -half; y <= half; y++) {
+            int distance = Math.abs(y);
+            int left = x - half / 2 + (distance == half ? 1 : 0);
+            int right = x + half - distance;
+            gui.fill(left, y, right + 1, y + 1, color);
         }
     }
 

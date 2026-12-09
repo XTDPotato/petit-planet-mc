@@ -51,6 +51,7 @@ public final class ClientMeals {
                 event.registerEntityRenderer(Xbgd.CRAB.get(), CrabRenderer::new));
         bus.addListener(CrabModel::register);
         ClientTongs.register(bus);
+        ClientExhaustion.register();
         ToolWheel.register(bus);
         ClientParcels.register(bus);
         ClientShowcase.register(bus);
@@ -65,7 +66,8 @@ public final class ClientMeals {
             strengthHud = new StrengthHudMotion();
         });
         NeoForge.EVENT_BUS.addListener((RenderGuiEvent.Pre event) -> {
-            if (Minecraft.getInstance().screen instanceof MealScreen) event.setCanceled(true);
+            if (Minecraft.getInstance().screen instanceof MealScreen
+                    || Minecraft.getInstance().screen instanceof ClientDialogScreen) event.setCanceled(true);
         });
     }
 
@@ -164,11 +166,12 @@ public final class ClientMeals {
         gui.pose().translate(x, y, 0);
         gui.pose().scale(scale, scale, 1);
         gui.pose().translate(-x, -y, 0);
-        MealArt.disc(gui, x, y, 17, ToolWheel.color(0x9C404857, opacity));
-        MealArt.arc(gui, x, y, strengthHud.fill(), opacity);
+        float trackOpacity = opacity * (strengthHud.low() ? 0.5f : 1f);
+        MealArt.disc(gui, x, y, 17, ToolWheel.color(0x9C404857, trackOpacity));
+        MealArt.arc(gui, x, y, strengthHud.fill(), trackOpacity);
         String amount = Integer.toString(strengthHud.displayed());
         int numberX = x - 25 - mc.font.width(amount) / 2;
-        int numberColor = strengthHud.low() ? MealArt.ORANGE : MealArt.LIGHT;
+        int numberColor = strengthHud.low() ? 0xFFFF4F4F : MealArt.LIGHT;
         gui.pose().pushPose();
         gui.pose().translate(numberX, y, 0);
         float numberScale = strengthHud.numberScale(now);

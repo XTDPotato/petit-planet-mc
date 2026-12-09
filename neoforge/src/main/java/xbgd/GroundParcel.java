@@ -20,6 +20,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 import java.util.ArrayList;
@@ -41,6 +43,7 @@ final class GroundParcel extends Entity {
     private Vec3 origin;
     private Vec3 destination;
     private ServerPlayer actor;
+    private boolean aligned;
 
     GroundParcel(EntityType<?> type, Level level) {
         super(type, level);
@@ -62,6 +65,12 @@ final class GroundParcel extends Entity {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ItemEntity item)
                 || !belongs(item.getItem())) return;
         GroundParcel parcel = create(level, List.of(item.getItem()), item.position());
+        parcel.setYRot(item.getOwner() instanceof Player owner ? owner.getDirection().toYRot() : 0);
+        Vec3 cell = parcel.freeCell(item.position());
+        if (cell != null) {
+            parcel.setPos(cell);
+            parcel.aligned = true;
+        }
         if (level.addFreshEntity(parcel)) event.setCanceled(true);
     }
 
@@ -85,10 +94,13 @@ final class GroundParcel extends Entity {
             end = hit.getLocation().subtract(direction.scale(0.28)).add(0, 0.06, 0);
         }
         GroundParcel parcel = create(player.serverLevel(), stacks, start);
+        end = parcel.freeCell(end);
+        if (end == null) return false;
         parcel.origin = start;
         parcel.destination = end;
         parcel.actor = player;
-        parcel.setYRot(player.getYRot());
+        parcel.setYRot(player.getDirection().toYRot());
+        parcel.aligned = true;
         parcel.begin(1);
         if (!player.serverLevel().addFreshEntity(parcel)) return false;
         ParcelActions.begin(player, false);
@@ -104,11 +116,44 @@ final class GroundParcel extends Entity {
     int count() { return entityData.get(COUNT); }
     int mode() { return entityData.get(MODE); }
     float progress(float partial) {
-        return Math.clamp((level().getGameTime() - entityData.get(START) + partial) / ParcelActions.DURATION, 0, 1);
+        return Math.clamp((level().getGameTime() - entityData.get(START) + partial)
+                / ParcelActions.duration(mode() == 2), 0, 1);
     }
 
     float sizeScale() {
-        return display().is(Xbgd.SPECIMEN.get()) ? entityData.get(SIZE) / (float) ShoreCrab.REFERENCE_SIZE : 1;
+        return Math.min(1.08f, entityData.get(SIZE) / (float) ShoreCrab.REFERENCE_SIZE);
+    }
+
+    private Vec3 freeCell(Vec3 requested) {
+        BlockPos base = BlockPos.containing(requested);
+        Vec3 best = null;
+        double nearest = Double.MAX_VALUE;
+        var neighbors = level().getEntitiesOfClass(GroundParcel.class,
+                new AABB(base).inflate(4), p -> p != this && p.isAlive());
+        for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++) {
+            Vec3 point = new Vec3(base.getX()+dx+.5, requested.y, base.getZ()+dz+.5);
+            double distance = point.distanceToSqr(requested);
+            if (distance >= nearest) continue;
+            AABB space = new AABB(point.x-.49, point.y+.001, point.z-.49, point.x+.49, point.y+.64, point.z+.49);
+            if (!level().noCollision(this, space)) continue;
+            if (level().clip(new ClipContext(requested.add(0,.32,0), point.add(0,.32,0),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
+            boolean occupied = false;
+            for (var neighbor : neighbors) {
+                Vec3 pos = neighbor.mode() == 1 && neighbor.destination != null ? neighbor.destination : neighbor.position();
+                if (Math.floor(pos.x) == base.getX() + dx && Math.floor(pos.z) == base.getZ() + dz
+                        && Math.abs(pos.y-point.y) < .65
+                        && (neighbor.mode() == 2 || neighbor.display().getItem() != display().getItem())) {
+                    occupied = true;
+                    break;
+                }
+            }
+            if (!occupied) {
+                nearest = distance;
+                best = point;
+            }
+        }
+        return best;
     }
 
     private void updateDisplay() {
@@ -197,7 +242,15 @@ final class GroundParcel extends Entity {
             if (t >= 1) finishPickup();
             return;
         }
-        move(MoverType.SELF, getDeltaMovement().add(0, -0.04, 0));
+        if (!aligned) {
+            Vec3 cell = freeCell(position());
+            if (cell != null) {
+                setPos(cell);
+                setYRot(Math.round(getYRot() / 90f) * 90f);
+                aligned = true;
+            }
+        }
+        move(MoverType.SELF, getDeltaMovement().multiply(0,1,0).add(0, -0.04, 0));
         setDeltaMovement(onGround() ? Vec3.ZERO : getDeltaMovement().add(0, -0.04, 0).scale(0.85));
         if (tickCount % 4 == 0) merge();
     }
@@ -211,9 +264,7 @@ final class GroundParcel extends Entity {
                 other.discard();
                 updateDisplay();
             } else if (distanceToSqr(other) < 0.45 * 0.45 && getId() > other.getId()) {
-                Vec3 offset = position().subtract(other.position()).multiply(1, 0, 1);
-                if (offset.lengthSqr() < 0.001) offset = new Vec3(1, 0, 0);
-                move(MoverType.SELF, offset.normalize().scale(0.12));
+                aligned = false;
             }
         }
     }
@@ -233,10 +284,17 @@ final class GroundParcel extends Entity {
         var items = new ListTag();
         for (ItemStack stack : contents) if (!stack.isEmpty()) items.add(stack.save(registryAccess()));
         tag.put("Items", items);
+        Vec3 anchor = mode() == 1 ? destination : mode() == 2 ? origin : null;
+        if (anchor != null) {
+            tag.putDouble("ParcelX", anchor.x);
+            tag.putDouble("ParcelY", anchor.y);
+            tag.putDouble("ParcelZ", anchor.z);
+        }
     }
 
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         contents.clear();
+        if (tag.contains("ParcelX")) setPos(tag.getDouble("ParcelX"), tag.getDouble("ParcelY"), tag.getDouble("ParcelZ"));
         for (var item : tag.getList("Items", 10)) {
             ItemStack.parse(registryAccess(), item).ifPresent(contents::add);
         }

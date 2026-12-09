@@ -104,6 +104,7 @@ public final class ClientTongs {
     }
 
     static boolean movementLocked(AbstractClientPlayer player) {
+        if (ClientExhaustion.movementLocked(player)) return true;
         TongsMotion motion = motion(player);
         return motion != null && motion.released() && player.level().getGameTime() < motion.release() + motion.duration();
     }
@@ -279,9 +280,9 @@ public final class ClientTongs {
         pose.mulPose(Axis.XP.rotationDegrees(12 - 35 * (1 - raised)));
         pose.mulPose(Axis.ZP.rotationDegrees(180));
         drawFirstPersonArm(player, model.rightArm, model.rightSleeve, PlayerModelPart.RIGHT_SLEEVE, sample, 0, -5,
-                pose, buffers, light);
+                partial, pose, buffers, light);
         drawFirstPersonArm(player, model.leftArm, model.leftSleeve, PlayerModelPart.LEFT_SLEEVE, sample, 3, 5,
-                pose, buffers, light);
+                partial, pose, buffers, light);
         renderTongs(sample, false, 1, pose, buffers, light);
         renderCatch(sample, false, pose, buffers, light);
         pose.popPose();
@@ -289,7 +290,7 @@ public final class ClientTongs {
 
     private static void drawFirstPersonArm(AbstractClientPlayer player, ModelPart arm, ModelPart sleeve,
                                           PlayerModelPart layer, TongsClips.Sample sample, int track, int side,
-                                          PoseStack pose, MultiBufferSource buffers, int light) {
+                                          float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         var armPose = arm.storePose();
         var sleevePose = sleeve.storePose();
         boolean armVisible = arm.visible;
@@ -297,6 +298,12 @@ public final class ClientTongs {
         var skin = player.getSkin().texture();
         try {
             setArm(arm, sample, track, side, -sample.at(12) * Mth.DEG_TO_RAD, false);
+            if (track == 3 && ClientExhaustion.active(player, partial)) {
+                float eased = ClientExhaustion.poseBlend(player, partial);
+                arm.xRot = Mth.lerp(eased, arm.xRot, -1.12f);
+                arm.yRot = Mth.lerp(eased, arm.yRot, -0.18f);
+                arm.zRot = Mth.lerp(eased, arm.zRot, 0.46f);
+            }
             sleeve.copyFrom(arm);
             arm.visible = true;
             sleeve.visible = player.isModelPartShown(layer);

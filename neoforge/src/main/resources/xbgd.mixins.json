@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "xbgd.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerModelMixin", "ItemInHandLayerMixin"],
+  "client": ["PlayerModelMixin", "ItemInHandLayerMixin", "KeyMappingMixin", "PickupKeyMixin"],
   "injectors": { "defaultRequire": 1 }
 }

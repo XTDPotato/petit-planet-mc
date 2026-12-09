@@ -9,12 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.FishingRodItem;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShovelItem;
-import net.minecraft.world.item.TieredItem;
-import net.minecraft.world.item.TridentItem;
-import net.minecraft.world.item.ShearsItem;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -43,6 +39,8 @@ final class ToolWheel {
     enum Tool {
         FISHING, AXE, TONGS, NET, WATER, SHOVEL, ROLLER, EMPTY, HAND;
 
+        Tool action() { return this == EMPTY ? HAND : this; }
+
         String icon() { return name().toLowerCase(Locale.ROOT); }
 
         Component label(ItemStack stack) {
@@ -56,13 +54,12 @@ final class ToolWheel {
                 case AXE -> stack.getItem() instanceof AxeItem;
                 case TONGS -> stack.is(Xbgd.TONGS.get());
                 case SHOVEL -> stack.getItem() instanceof ShovelItem;
-                case EMPTY -> (stack.getItem() instanceof TieredItem || stack.getItem() instanceof HoeItem || stack.getItem() instanceof ShearsItem
-                        || stack.getItem() instanceof TridentItem) && !AXE.matches(stack) && !SHOVEL.matches(stack);
                 default -> false;
             };
         }
 
         int find(LocalPlayer player) {
+            if (this == EMPTY) return HAND.find(player);
             if (this == TONGS) {
                 if (ClientTongs.equipped(player)) return ClientTongs.equippedSlot(player);
                 for (var entry : MealNetwork.clientBackpack.entries()) {
@@ -128,6 +125,12 @@ final class ToolWheel {
         var mc = Minecraft.getInstance();
         var player = mc.player;
         if (player == null || mc.gameMode == null || ClientTongs.movementLocked(player)) return false;
+        tool = tool.action();
+        boolean stowed = false;
+        if (tool == Tool.HAND && ClientShowcase.visible(player)) {
+            MealNetwork.send(MealNetwork.Action.STOW_SHOWCASE, 0);
+            stowed = true;
+        }
         int slot = tool.find(player);
         if (tool == Tool.TONGS && slot < -1) {
             if (!ClientTongs.equipped(player)) MealNetwork.send(MealNetwork.Action.EQUIP_TOOL, slot);
@@ -135,16 +138,16 @@ final class ToolWheel {
         }
         if (tool == Tool.HAND && ClientTongs.equipped(player)) {
             MealNetwork.send(MealNetwork.Action.EQUIP_TOOL, 0);
-            return true;
+            stowed = true;
         }
-        if (slot < 0) return false;
+        if (slot < 0) return stowed;
         if (slot < 9) {
             player.getInventory().selected = slot;
         } else if (player.containerMenu == player.inventoryMenu && player.containerMenu.getCarried().isEmpty()) {
             mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, slot,
                     player.getInventory().selected, ClickType.SWAP, player);
         } else return false;
-        if (ClientTongs.equipped(player)) MealNetwork.send(MealNetwork.Action.EQUIP_TOOL, 0);
+        if (tool != Tool.HAND && ClientTongs.equipped(player)) MealNetwork.send(MealNetwork.Action.EQUIP_TOOL, 0);
         return true;
     }
 
@@ -173,6 +176,18 @@ final class ToolWheel {
             MealArt.disc(gui, x, y, 16, CREAM);
         });
         Tool tool = held(mc.player);
+        if (ClientShowcase.holdingCrop(mc.player)) {
+            for (int index = 0; index < 8; index++) {
+                double angle = Math.PI * 2 * index / 8;
+                MealArt.disc(gui, x + (int)Math.round(Math.cos(angle) * 8), y + (int)Math.round(Math.sin(angle) * 8),
+                        3, 0xFFAAA48D);
+            }
+            MealArt.disc(gui, x, y, 2, 0xFFAAA48D);
+            gui.fill(x - 2, y, x + 3, y + 1, 0xFFAAA48D);
+            gui.fill(x, y - 2, x + 1, y + 3, 0xFFAAA48D);
+            drawTabKey(gui, mc, x, y);
+            return;
+        }
         if (tool == Tool.TONGS) {
             gui.blit(Xbgd.id("textures/item/sea_tongs_icon.png"), x - 13, y - 13, 26, 26, 0, 0, 64, 64, 64, 64);
         } else if (tool != Tool.HAND) {
@@ -184,6 +199,10 @@ final class ToolWheel {
         } else {
             MealArt.icon(gui, "wheel/hand", x - 12, y - 12, 24);
         }
+        drawTabKey(gui, mc, x, y);
+    }
+
+    private static void drawTabKey(GuiGraphics gui, Minecraft mc, int x, int y) {
         var key = KEY.getTranslatedKeyMessage();
         int width = mc.font.width(key) + 10;
         gui.drawManaged(() -> {

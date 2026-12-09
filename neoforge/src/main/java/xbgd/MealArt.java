@@ -26,6 +26,17 @@ final class MealArt {
         }
     }
 
+    static void ring(GuiGraphics gui, int x, int y, int radius, int thickness, int color) {
+        int inner = Math.max(0, radius - thickness);
+        for (int line = -radius; line <= radius; line++) {
+            int outerHalf = (int) Math.sqrt(Math.max(0, radius * radius - line * line));
+            int innerHalf = Math.abs(line) < inner
+                    ? (int) Math.sqrt(Math.max(0, inner * inner - line * line)) : -1;
+            gui.fill(x - outerHalf, y + line, x - innerHalf, y + line + 1, color);
+            gui.fill(x + innerHalf + 1, y + line, x + outerHalf + 1, y + line + 1, color);
+        }
+    }
+
     static void roundedPanel(GuiGraphics gui, int x, int y, int width, int height, int radius, int color) {
         gui.fill(x, y + radius, x + width, y + height - radius, color);
         for (int line = 0; line < radius; line++) {
@@ -111,7 +122,8 @@ final class MealArt {
     static void icon(GuiGraphics gui, String name, int x, int y, int size) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        gui.blit(Xbgd.id("textures/gui/" + name + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
+        String path = name.startsWith("dish_") ? "textures/item/" + name + "_icon" : "textures/gui/" + name;
+        gui.blit(Xbgd.id(path + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
         RenderSystem.disableBlend();
     }
 

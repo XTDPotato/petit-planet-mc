@@ -92,7 +92,7 @@ final class StrengthHudMotion {
 
     int displayed() { return displayed; }
     float fill() { return fill; }
-    boolean low() { return displayed < 5; }
+    boolean low() { return target <= 5; }
 
     float numberScale(long now) {
         long age = now - numberAt;

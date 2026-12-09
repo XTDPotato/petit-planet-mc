@@ -39,6 +39,7 @@ public final class MealSmoke {
     private static int wheelTongs;
     private static int wheelAxe;
     private static int wheelHand;
+    private static int parcelTestX, parcelTestZ;
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
@@ -75,6 +76,47 @@ public final class MealSmoke {
             }
             case 2 -> {
                 if (mc.player != null && mc.screen == null && ticks > 20) {
+                    if (Boolean.getBoolean("xbgd.parcelSmoke")) {
+                        command(mc, "gamerule sendCommandFeedback false");
+                        command(mc, "time set noon");
+                        command(mc, "weather clear");
+                        parcelTestX = mc.player.blockPosition().getX();
+                        parcelTestZ = mc.player.blockPosition().getZ();
+                        command(mc, "fill ~-8 199 ~-8 ~8 199 ~8 minecraft:smooth_sandstone");
+                        command(mc, "tp @s " + (parcelTestX+.5) + " 200 " + (parcelTestZ-2.3) + " 0 22");
+                        var ids = List.of("xbgd:shore_crab_specimen", "minecraft:honeycomb", "minecraft:cod");
+                        for (int i = 0; i < ids.size(); i++) {
+                            command(mc, "summon xbgd:ground_parcel " + (parcelTestX+i-1+.34) + " 200 " + (parcelTestZ+1.17) + " {Rotation:[17f,0f],Items:[{id:\""
+                                    + ids.get(i) + "\",count:1}]}");
+                        }
+                        mc.options.hideGui = true;
+                        stage = 130;
+                        ticks = 0;
+                        return;
+                    }
+                    if (Boolean.getBoolean("xbgd.emptyWheelSmoke")) {
+                        command(mc, "item replace entity @s hotbar.0 with minecraft:iron_pickaxe");
+                        mc.player.getInventory().selected = 0;
+                        stage = 113;
+                        ticks = 0;
+                        return;
+                    }
+                    if (Boolean.getBoolean("xbgd.shoreSmoke")) {
+                        command(mc, "fill ~-9 179 ~-9 ~9 179 ~9 minecraft:sandstone");
+                        command(mc, "tp @s ~ 180 ~ 0 25");
+                        command(mc, "xbgd give_soup 1");
+                        command(mc, "give @s xbgd:sea_tongs");
+                        stage = 112;
+                        ticks = 0;
+                        return;
+                    }
+                    if (Boolean.getBoolean("xbgd.catalogSmoke")) {
+                        command(mc, "fill ~-4 179 ~-4 ~4 179 ~4 minecraft:smooth_sandstone");
+                        command(mc, "tp @s ~ 180 ~ 0 25");
+                        stage = 101;
+                        ticks = 0;
+                        return;
+                    }
                     if (Boolean.getBoolean("xbgd.backpackSmoke")) {
                         command(mc, "gamerule sendCommandFeedback false");
                         command(mc, "fill ~-4 179 ~-4 ~4 179 ~4 minecraft:smooth_sandstone");
@@ -417,6 +459,11 @@ public final class MealSmoke {
             }
             case 23 -> {
                 ShoreCrab crab = nearbyCrab(mc);
+                if (ticks <= 15 && crab != null && crab.isFleeing())
+                    throw new IllegalStateException("A stationary player startled the crab");
+                if (ticks == 16)
+                    command(mc, "execute at @e[type=xbgd:shore_crab,sort=nearest,limit=1,distance=..8] run tp @s ~ ~ ~-3.2 0 25");
+                if (ticks > 21 && ticks < 32) command(mc, "tp @s ~ ~ ~0.30");
                 if (crab != null && crab.isFleeing() && crab.walkAnimation.speed() > 0.45f
                         && crab.position().distanceTo(fleeingStart) > 0.4
                         && crab.distanceTo(mc.player) > fleeingStart.distanceTo(mc.player.position()) + 0.2) {
@@ -864,6 +911,142 @@ public final class MealSmoke {
                     command(mc, "summon minecraft:item ~1.8 ~0.12 ~ {Item:{id:\"xbgd:shore_crab_specimen\",count:1,components:{\"minecraft:custom_data\":{size:1690}}}}");
                     stage = 51;
                     ticks = 0;
+                }
+            }
+            case 130 -> {
+                if (ticks == 70) {
+                    var parcels = mc.level.getEntitiesOfClass(GroundParcel.class, mc.player.getBoundingBox().inflate(8));
+                    if (parcels.size() != 3 || parcels.stream().anyMatch(p ->
+                            Math.abs(p.getX()-Math.floor(p.getX())-.5) > .001 ||
+                            Math.abs(p.getZ()-parcelTestZ-1.5) > .001 || Math.abs(p.getYRot()) > .01))
+                        throw new IllegalStateException("Parcel placement or yaw mismatch " + parcels.stream().map(p -> p.position()+"/"+p.getYRot()).toList());
+                    screenshot(mc, "creature-parcels-front.png");
+                }
+                if (ticks == 82) command(mc, "tp @s " + (parcelTestX+2.3) + " 200 " + (parcelTestZ+4.7) + " 151 23");
+                if (ticks == 110) screenshot(mc, "creature-parcels-reverse.png");
+                if (ticks == 130) {
+                    mc.options.hideGui = false;
+                    LogUtils.getLogger().info("XBGD parcel placement smoke passed");
+                    mc.stop();
+                }
+            }
+            case 113 -> {
+                if (mc.screen != null && mc.screen.getClass().getName().endsWith(".QuestGenerateScreen"))
+                    mc.setScreen(null);
+                int empty = wheelIndex(ToolWheel.Tool.EMPTY);
+                if (ticks == 30) {
+                    wheelKey(mc, org.lwjgl.glfw.GLFW.GLFW_PRESS);
+                    wheelKey(mc, org.lwjgl.glfw.GLFW.GLFW_RELEASE);
+                }
+                if (ticks == 42 || ticks == 49) {
+                    var wheel = (ToolWheelScreen) mc.screen;
+                    wheel.mouseMoved(wheel.width / 2.0 - 9, wheel.height / 2.0 - 3);
+                    if (wheel.hoveredSlot() != -1) throw new IllegalStateException("Inner ring selected a slot");
+                    if (ticks == 49) screenshot(mc, "wheel-inner-pointer.png");
+                }
+                if (ticks == 54) {
+                    var wheel = (ToolWheelScreen) mc.screen;
+                    wheel.mouseClicked(wheel.slotX(empty), wheel.slotY(empty), 0);
+                    wheel.mouseReleased(wheel.slotX(empty), wheel.slotY(empty), 0);
+                }
+                if (ticks == 69) {
+                    if (mc.screen != null || !mc.player.getMainHandItem().isEmpty())
+                        throw new IllegalStateException("Empty slot did not stow pickaxe");
+                    mc.player.getInventory().selected = 0;
+                    wheelKey(mc, org.lwjgl.glfw.GLFW.GLFW_PRESS);
+                }
+                if (ticks == 81) {
+                    var wheel = (ToolWheelScreen) mc.screen;
+                    wheel.mouseMoved(wheel.slotX(empty), wheel.slotY(empty));
+                    wheelKey(mc, org.lwjgl.glfw.GLFW.GLFW_RELEASE);
+                }
+                if (ticks == 96) {
+                    if (mc.screen != null || !mc.player.getMainHandItem().isEmpty())
+                        throw new IllegalStateException("Held Tab empty slot failed");
+                    LogUtils.getLogger().info("XBGD empty wheel PASSED");
+                    stage = -1;
+                    mc.stop();
+                }
+            }
+            case 112 -> {
+                if (mc.screen != null && mc.screen.getClass().getName().endsWith(".QuestGenerateScreen"))
+                    mc.setScreen(null);
+                if (ticks == 12) {
+                    MealNetwork.send(MealNetwork.Action.EAT_ITEM, -1);
+                    for (var entry : MealNetwork.clientBackpack.entries())
+                        if (entry.stack().is(Xbgd.TONGS.get())) MealNetwork.send(MealNetwork.Action.EQUIP_TOOL, entry.slot());
+                }
+                if (ticks == 22) command(mc, "summon xbgd:shore_crab ~ ~ ~2");
+                var crab = nearbyCrab(mc);
+                if (ticks > 28 && ticks < 87 && (crab == null || crab.isFleeing()))
+                    throw new IllegalStateException("Calm approach failed at " + ticks);
+                if (ticks == 43) mc.options.keyShift.setDown(true);
+                if (ticks == 48 || ticks == 63 || ticks == 91) mc.options.keyUp.setDown(true);
+                if (ticks == 54 || ticks == 69 || ticks == 103) mc.options.keyUp.setDown(false);
+                if (ticks == 55 || ticks == 76 || ticks == 87)
+                    command(mc, "execute at @e[type=xbgd:shore_crab,sort=nearest,limit=1] run tp @s ~ ~ ~-2.8 0 25");
+                if (ticks == 57) mc.options.keyShift.setDown(false);
+                if (ticks == 59) attackKey(mc, true);
+                if (ticks == 73) MealNetwork.send(MealNetwork.Action.CANCEL, 0);
+                if (ticks >= 91 && ticks <= 100) mc.player.setSprinting(true);
+                if (ticks >= 91 && crab != null && crab.isFleeing()) checkedLateLock = true;
+                if (ticks == 125) {
+                    if (!checkedLateLock || crab == null || crab.isFleeing())
+                        throw new IllegalStateException("Rush or settle failed: " + checkedLateLock);
+                    LogUtils.getLogger().info("XBGD shore approach PASSED");
+                    mc.stop();
+                    stage = -1;
+                }
+            }
+            case 101 -> {
+                if (mc.screen != null && mc.screen.getClass().getName().endsWith(".QuestGenerateScreen"))
+                    mc.setScreen(null);
+                if (ticks == 12) {
+                    command(mc, "summon item ~-1 ~0.1 ~ {Item:{id:\"xbgd:apple\",count:3}}");
+                    command(mc, "summon item ~1 ~0.1 ~ {Item:{id:\"xbgd:mushroom_soup\",count:2}}");
+                    command(mc, "summon item ~ ~0.1 ~2 {Item:{id:\"xbgd:plum\",count:1}}");
+                }
+                if (ticks == 35) mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), 70, 0, 1, 0);
+                if (ticks == 58) mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), 70, 0, 0, 0);
+                if (ticks == 80) {
+                    long apples = 0;
+                    for (var entry : MealNetwork.clientBackpack.entries()) {
+                        if (entry.stack().getDescriptionId().endsWith(".apple")) apples += entry.count();
+                    }
+                    var remaining = mc.level.getEntitiesOfClass(GroundParcel.class, mc.player.getBoundingBox().inflate(3));
+                    if (apples != 3 || state.count(soup).intValue() != 2 || remaining.size() != 1
+                            || !remaining.getFirst().display().getDescriptionId().endsWith(".plum"))
+                        throw new IllegalStateException("Batch: apples=" + apples + " soup=" + state.count(soup)
+                                + " remaining=" + remaining.size() + " screen=" + mc.screen);
+                    var server = mc.getSingleplayerServer();
+                    var id = mc.player.getUUID();
+                    server.execute(() -> {
+                        var player = server.getPlayerList().getPlayer(id);
+                        var meals = Xbgd.state(player);
+                        for (var meal : MealState.Meal.values()) meals.add(meal, 3);
+                        Xbgd.commit(player, meals);
+                    });
+                }
+                if (ticks == 100) mc.setScreen(new BackpackScreen());
+                if (ticks == 119 && mc.screen instanceof BackpackScreen bag) {
+                    screenshot(mc, "catalog-first-36.png");
+                }
+                if (ticks >= 120 && ticks < 170 && mc.screen instanceof BackpackScreen bag)
+                    bag.mouseScrolled(bag.width-52, bag.height/2, 0, -10);
+                if (ticks == 170 && mc.screen instanceof BackpackScreen bag) {
+                    screenshot(mc, "catalog-last-page.png");
+                    mc.setScreen(null);
+                    var gold = java.util.Arrays.stream(MealState.Meal.values()).filter(m -> m.quality == 4).findFirst().orElseThrow();
+                    MealNetwork.send(MealNetwork.Action.CARRY, gold.ordinal());
+                    MealNetwork.send(MealNetwork.Action.EAT, 0);
+                }
+                if (ticks == 190) {
+                    var next = state.nextMeal();
+                    if (next == null || next.quality != 4 || state.strength() != next.strength || state.count(next).intValue() != 2)
+                        throw new IllegalStateException("Gold meal quick-eat failed");
+                    LogUtils.getLogger().info("XBGD catalog smoke PASSED");
+                    mc.stop();
+                    stage = -1;
                 }
             }
             case 51 -> {

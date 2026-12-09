@@ -413,7 +413,7 @@ final class MealScreen extends Screen {
     }
 
     private void renderMeal(GuiGraphics gui, MealState state, MealState.Meal meal, int x, int y, int radius) {
-        MealArt.disc(gui, x, y, radius, MealArt.FILLED);
+        MealArt.disc(gui, x, y, radius, BackpackScreen.qualityColor(new net.minecraft.world.item.ItemStack(meal.item())));
         MealArt.icon(gui, meal.id, x - radius + 2, y - radius + 2, radius * 2 - 4);
         MealArt.count(gui, font, state.count(meal), x + radius, y + radius - 8, radius * 2);
     }

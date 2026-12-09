@@ -14,3 +14,20 @@ __pycache__/
 node_modules/
 .env
 .env.*
+
+# Local research, editable art and previews live alongside the published mod.
+/*.md
+!/README.md
+/models/
+/preview/
+/textures/
+/tools/
+/docs/*
+!/docs/screenshots/
+/docs/screenshots/*
+!/docs/screenshots/tongs-catch-hint.png
+!/docs/screenshots/tool-wheel-hover.png
+!/docs/screenshots/backpack-crab-details.png
+!/docs/screenshots/creature-parcels-reverse.png
+!/docs/screenshots/meal-bag-expanded.png
+!/docs/screenshots/strength-30.png

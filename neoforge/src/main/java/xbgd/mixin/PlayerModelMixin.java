@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xbgd.ClientTongs;
+import xbgd.ClientExhaustion;
 import xbgd.ClientParcels;
 import xbgd.ClientShowcase;
 
@@ -31,7 +32,9 @@ abstract class PlayerModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void xbgd$poseTongs(LivingEntity entity, float walk, float speed, float age, float yaw, float pitch,
                                CallbackInfo callback) {
-        if (entity instanceof AbstractClientPlayer player && ClientParcels.active(player)) {
+        if (entity instanceof AbstractClientPlayer player && ClientExhaustion.active(player, 0)) {
+            ClientExhaustion.posePlayer(player, (PlayerModel<?>)(Object)this);
+        } else if (entity instanceof AbstractClientPlayer player && ClientParcels.active(player)) {
             ClientParcels.posePlayer(player, (PlayerModel<?>)(Object)this);
         } else if (entity instanceof AbstractClientPlayer player && ClientShowcase.visible(player)) {
             ClientShowcase.posePlayer(player, (PlayerModel<?>)(Object)this);
