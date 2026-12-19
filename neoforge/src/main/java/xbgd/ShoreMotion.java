@@ -2,8 +2,8 @@ package xbgd;
 
 enum ShoreMotion {
     CRAB(.85, 0), HERMIT(.58, 0), LOBSTER(.72, 0), SHRIMP(.72, 0), TIGER_PRAWN(.72, 0),
-    MANTIS(.8, 10), URCHIN(.17, 0), STAR(.15, 0), ABALONE(.13, 0),
-    BIVALVE(0, 0), SCALLOP(0, 14), FIDDLER(.72, 24),
+    MANTIS(.8, 10), URCHIN(.49, 0), STAR(.47, 0), ABALONE(.45, 0),
+    BIVALVE(.45, 0), SCALLOP(0, 14), FIDDLER(.72, 24),
     SWIM_CRAB(.92, 26), HOP_SHRIMP(.7, 13), FEIGN_CRAB(.76, 45);
 
     final double pace;

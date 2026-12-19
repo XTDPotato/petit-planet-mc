@@ -20,7 +20,8 @@ final class MeteorSpawns extends SavedData {
     private static final int RETRY_TICKS = 40;
     static final int SOLO_GAP_TICKS = 600;
     private static final int EXTRA_PLAYER_TICKS = DAYLIGHT_TICKS / 3;
-    private static final double MIN_DISTANCE = 10, MAX_DISTANCE = 16, PASS_DISTANCE = 6;
+    private static final double SPAWN_RADIUS = 12, PASS_RADIUS = 2.25;
+    private static final double MIN_DISTANCE = 10, CLEARANCE = 1.75, EXCLUSION_RADIUS = 16;
     private static final Factory<MeteorSpawns> FACTORY = new Factory<>(
             MeteorSpawns::new, (tag, registries) -> new MeteorSpawns(tag));
     private long day = Long.MIN_VALUE;
@@ -112,7 +113,7 @@ final class MeteorSpawns extends SavedData {
                 0, FlyingMeteor.FLIGHT_TICKS);
         x -= velocity.x * t;
         z -= velocity.z * t;
-        return x*x + z*z >= PASS_DISTANCE * PASS_DISTANCE;
+        return x*x + z*z >= CLEARANCE * CLEARANCE;
     }
 
     private static boolean clearOfPlayers(ServerLevel level, Vec3 start, Vec3 velocity) {
@@ -139,19 +140,18 @@ final class MeteorSpawns extends SavedData {
     static boolean spawnNear(ServerPlayer player) {
         var level = player.serverLevel();
         if (level.dimension() != Level.OVERWORLD || !level.getEntitiesOfClass(FlyingMeteor.class,
-                player.getBoundingBox().inflate(MAX_DISTANCE, 4, MAX_DISTANCE), FlyingMeteor::isAlive).isEmpty()) return false;
+                player.getBoundingBox().inflate(EXCLUSION_RADIUS, 4, EXCLUSION_RADIUS), FlyingMeteor::isAlive).isEmpty()) return false;
         var random = level.getRandom();
         var eye = player.getEyePosition();
         for (int attempt = 0; attempt < 8; attempt++) {
             double angle = random.nextDouble() * Math.TAU;
             var radial = new Vec3(Math.cos(angle), 0, Math.sin(angle));
-            var column = BlockPos.containing(eye.add(radial.scale(MIN_DISTANCE + .75
-                    + random.nextDouble() * (MAX_DISTANCE - MIN_DISTANCE - 1.5))));
+            var column = BlockPos.containing(eye.add(radial.scale(SPAWN_RADIUS)));
             if (!level.hasChunkAt(column)) continue;
             var center = Vec3.atCenterOf(column);
             var inward = eye.subtract(center).multiply(1, 0, 1);
-            // Tangent to a seven-block circle around the selected player.
-            double side = (random.nextBoolean() ? 1 : -1) * (PASS_DISTANCE + 1) / inward.length();
+            // Skim within net reach of the player's current position without tracking them.
+            double side = (random.nextBoolean() ? 1 : -1) * PASS_RADIUS / inward.length();
             var direction = inward.normalize();
             var velocity = direction.scale(Math.sqrt(1 - side * side))
                     .add(-direction.z * side, 0, direction.x * side).scale(.105);
@@ -166,6 +166,7 @@ final class MeteorSpawns extends SavedData {
             if (meteor == null) return false;
             meteor.setPos(start);
             if (!level.noCollision(meteor) || level.containsAnyLiquid(meteor.getBoundingBox())) continue;
+            if (!meteor.canPassNear(eye, velocity)) continue;
             meteor.setDeltaMovement(velocity);
             if (level.addFreshEntity(meteor)) return true;
         }

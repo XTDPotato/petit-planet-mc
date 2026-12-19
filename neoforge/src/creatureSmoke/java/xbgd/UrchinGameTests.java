@@ -12,10 +12,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Xbgd.ID)
 @PrefixGameTestTemplate(false)
 public final class UrchinGameTests {
-    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", timeoutTicks = 105)
+    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "urchin_roll", timeoutTicks = 105)
     public static void emptyClampStartsSlowRoll(GameTestHelper helper) {
         var world = helper.getLevel();
-        var ground = helper.absolutePos(BlockPos.ZERO).atY(257);
+        // Keep the whole chase in the ticking test chunk, including the forward roll.
+        var origin = helper.absolutePos(BlockPos.ZERO);
+        var ground = new BlockPos((origin.getX() & ~15) + 6, 257, (origin.getZ() & ~15) + 8);
         for (var pos : BlockPos.betweenClosed(ground.offset(-4, 0, -3), ground.offset(8, 0, 3)))
             world.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
         var base = Vec3.atBottomCenterOf(ground.above());

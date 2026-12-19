@@ -34,20 +34,77 @@ public final class CropGameTests {
                 level.getBlockEntity(center.west(2)) instanceof MarketStand.Sign &&
                 level.getBlockState(center.east()).is(FarmStation.SHOP.get()) &&
                 level.getBlockEntity(center.east(2)) instanceof FarmStation.Drum,"Village market not functional");
-        var ingredients = java.util.List.of(new FarmStation.Input(-2,"xbgd:plant_199",99,1),
-                new FarmStation.Input(10001,"minecraft:oak_sapling",5,1),
-                new FarmStation.Input(0,"xbgd:mushroom_soup",1,2));
-        var batch=FarmStation.mix(ingredients,java.util.Map.of(-2,44,10001,5,0,1));
-        helper.assertTrue(batch.minutes()==560 && java.util.Arrays.stream(batch.amounts()).sum()==35 &&
-                java.util.Arrays.equals(batch.effects(),new int[]{52,30,30}),"Wrong recipe preview");
+        var drum=(FarmStation.Drum)level.getBlockEntity(center.east(2));
+        drum.owner=java.util.UUID.randomUUID();
+        drum.finishTick=level.getGameTime()+12000;
+        var stack=StarRewards.item("withered_carrot").copyWithCount(10);
+        CatchQuality.applyRadiant(stack);
+        drum.materials=java.util.List.of(stack);
+        drum.amounts=new int[]{9,8,8};
+        var saved=new net.minecraft.nbt.CompoundTag();
+        drum.saveAdditional(saved,level.registryAccess());
+        var loaded=new FarmStation.Drum(center.east(2),drum.getBlockState());
+        loaded.loadAdditional(saved,level.registryAccess());
+        helper.assertTrue(drum.owner.equals(loaded.owner) && loaded.remaining(level)==12000 &&
+                java.util.Arrays.equals(loaded.amounts,drum.amounts) && ItemStack.matches(stack,loaded.materials.getFirst()),
+                "Lost batch or refund data after reload");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
+    public static void fertilizerRecipes(GameTestHelper helper) {
+        var ingredients=java.util.List.of(
+                FarmStation.ingredient(-2,new ItemStack(WeedPatch.ITEM.get()),99),
+                FarmStation.ingredient(-3,StarRewards.item("withered_carrot"),10),
+                FarmStation.ingredient(-4,StarRewards.item("withered_eggplant"),1),
+                FarmStation.ingredient(-5,StarRewards.item("plant_2"),6),
+                FarmStation.ingredient(0,StarRewards.item("dish_standalone_78550"),1),
+                FarmStation.ingredient(1,StarRewards.item("dish_standalone_37749"),1));
+        var sapling=FarmStation.ingredient(10000,new ItemStack(Items.OAK_SAPLING),3);
+        helper.assertTrue(sapling.group()==1 && FarmStation.mix(java.util.List.of(sapling),java.util.Map.of(10000,1))
+                .halfPoints()[0]==2,"Sapling growth");
+        helper.assertTrue(FarmStation.ingredient(0,StarRewards.item("mushroom_soup"),1)==null &&
+                FarmStation.ingredient(-6,StarRewards.item("apple"),1).group()==2 &&
+                FarmStation.ingredient(-7,StarRewards.item("iron_chunk"),1).grade()==2,"Food or material category");
+        var full=FarmStation.mix(ingredients,java.util.Map.of(-3,10,-2,40));
+        checkRecipe(helper,full,70,50,50,45,720);
+        helper.assertTrue(full.meanTenths()==567 && full.ticks()==12000 && java.util.Arrays.equals(full.amounts(),new int[]{19,13,13}),"Full drum");
+        checkRecipe(helper,FarmStation.mix(ingredients,java.util.Map.of(-2,50)),25,0,0,20,720);
+        checkRecipe(helper,FarmStation.mix(ingredients,java.util.Map.of(-3,10)),50,50,50,25,400);
+        checkRecipe(helper,FarmStation.mix(ingredients,java.util.Map.of(-3,10,-4,1,-5,6)),55,67,55,55,880);
+        checkRecipe(helper,FarmStation.mix(ingredients,java.util.Map.of(-3,4,0,1,1,1,-2,44)),52,30,30,35,720);
+        var extra=FarmStation.mix(ingredients,java.util.Map.of(-3,10,-4,1,-5,6,-2,8));
+        helper.assertTrue(extra.total()>55 && extra.halfPoints()[0]==118,"Cannot adjust after MAX");
         for(var invalid:java.util.List.of(java.util.Map.of(-2,51),java.util.Map.of(-2,50,0,1),
-                java.util.Map.of(-2,-1),java.util.Map.of(0,2),java.util.Map.of(1,1)))
+                java.util.Map.of(-2,-1),java.util.Map.of(0,2),java.util.Map.of(2,1)))
             helper.assertTrue(FarmStation.mix(ingredients,invalid)==null,"Invalid input accepted");
-        for(int n=1;n<=50;n++) {
-            var single=FarmStation.mix(ingredients,java.util.Map.of(-2,n));
-            helper.assertTrue(java.util.Arrays.stream(single.amounts()).sum()==(n*7+9)/10,"Rounding lost a bag");
+        for (int[] row:new int[][]{{1,1,2},{1,7,2},{1,8,10},{1,15,10},{2,1,2},{2,2,10},{2,4,15},
+                {3,1,15},{3,2,35},{3,3,55},{4,1,35}}) {
+            var item=FarmStation.ingredient(-2,StarRewards.item("plant_"+(row[0]==4?5:row[0])),50);
+            helper.assertTrue(item.grade()==row[0] && item.group()==2,"Crop grade");
+            var batch=FarmStation.mix(java.util.List.of(item),java.util.Map.of(-2,row[1]));
+            helper.assertTrue(batch.amounts()[1]==row[2],"Strength tier "+java.util.Arrays.toString(row));
+        }
+        for (int[] row:new int[][]{{1,2,2},{3,10,10},{4,15,25}}) {
+            String fish=switch(row[0]) {
+                case 3 -> "fish_yi_mei_dao_ren_yu";
+                case 4 -> "fish_ya_dong_gui";
+                default -> "fish_duo_bao_yu";
+            };
+            var item=FarmStation.ingredient(-2,StarRewards.item(fish),50);
+            helper.assertTrue(item.grade()==row[0] && item.group()==3,"Fish grade");
+            for(int n=1;n<=50;n++) {
+                var batch=FarmStation.mix(java.util.List.of(item),java.util.Map.of(-2,n));
+                helper.assertTrue(batch.halfPoints()[2]==n*2*row[1] && batch.amounts()[2]==n*row[2],"Creature yield");
+            }
         }
         helper.succeed();
+    }
+
+    private static void checkRecipe(GameTestHelper helper,FarmStation.Batch batch,int g,int s,int d,int bags,int minutes) {
+        helper.assertTrue(batch.minutes()==minutes && batch.total()==bags &&
+                java.util.Arrays.equals(batch.halfPoints(),new int[]{2*g,2*s,2*d}),
+                "Expected "+bags+" bags, got "+batch.total()+" "+java.util.Arrays.toString(batch.halfPoints()));
     }
 
     @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
@@ -58,6 +115,10 @@ public final class CropGameTests {
         int family=0;
         for(String id:SeasonCrop.cultivarIds()) {
             var block=BuiltInRegistries.BLOCK.get(Xbgd.id(id+"_crop"));
+            var withered=block.defaultBlockState().setValue(SeasonCrop.STAGE,SeasonCrop.WITHERED);
+            var wilt=withered.getDrops(new LootParams.Builder(helper.getLevel())).getFirst();
+            var input=FarmStation.ingredient(-2,wilt,1);
+            helper.assertTrue(input.universal() && input.id().equals("xbgd:withered_"+id),"Wilted crop "+id);
             for(int grade:new int[]{CropHarvest.NORMAL,CropHarvest.ODD,CropHarvest.BOUNTIFUL}) {
                 var wild=block.defaultBlockState().setValue(SeasonCrop.WILD,true)
                         .setValue(SeasonCrop.STAGE,SeasonCrop.RIPE).setValue(SeasonCrop.FRUIT_VARIANT,grade);

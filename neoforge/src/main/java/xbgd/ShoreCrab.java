@@ -9,7 +9,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -24,6 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.component.CustomData;
@@ -92,7 +92,7 @@ final class ShoreCrab extends PathfinderMob {
             else if (motion.flees()) goalSelector.addGoal(0, new FleePlayer());
             if (motion == ShoreMotion.TIGER_PRAWN) goalSelector.addGoal(1, new GuardPrawn());
             if (motion.actionTicks > 0) goalSelector.addGoal(1, new CoastalAction(motion));
-            if (motion.pace > 0) goalSelector.addGoal(2, new RandomStrollGoal(this, motion.pace, 75));
+            if (motion.pace > 0) goalSelector.addGoal(2, new HabitatStroll(this, motion.pace));
             return;
         }
         if (species != null && !species.mobile) return;
@@ -100,7 +100,7 @@ final class ShoreCrab extends PathfinderMob {
         if (species != null && species.climbsTrunks()) goalSelector.addGoal(1, new CrawlTrunk());
         if (species != null && species.grasshopper()) goalSelector.addGoal(1, new GrassHop(this));
         goalSelector.addGoal(2, species != null && species.airborne()
-                ? new Cruise() : new RandomStrollGoal(this, .8, 75));
+                ? new Cruise() : new HabitatStroll(this, .8));
     }
 
     @Override protected PathNavigation createNavigation(Level level) {
@@ -347,11 +347,13 @@ final class ShoreCrab extends PathfinderMob {
 
     private final class Cruise extends Goal {
         private Vec3 next;
-        private long until;
+        private long until, retry;
 
         Cruise() { setFlags(EnumSet.of(Flag.MOVE)); }
 
         @Override public boolean canUse() {
+            if (level().getGameTime() < retry) return false;
+            retry = level().getGameTime() + 8;
             for (int i = 0; i < 6; i++) {
                 int dx = random.nextInt(9) - 4;
                 int dz = random.nextInt(9) - 4;
@@ -360,7 +362,8 @@ final class ShoreCrab extends PathfinderMob {
                 if (!level().hasChunkAt(column)) continue;
                 for (int depth = 0; depth < 8; depth++) {
                     var floor = column.below(depth);
-                    if (!level().getBlockState(floor).isFaceSturdy(level(), floor, Direction.UP)) continue;
+                    if (!level().getBlockState(floor).isFaceSturdy(level(), floor, Direction.UP)
+                            && !level().getFluidState(floor).is(FluidTags.WATER)) continue;
                     var spot = Vec3.atBottomCenterOf(floor.above()).add(0, .85 + random.nextDouble() * 1.3, 0);
                     if (level().getFluidState(BlockPos.containing(spot)).isEmpty()
                             && clearFlightPath(spot)) {
@@ -370,7 +373,12 @@ final class ShoreCrab extends PathfinderMob {
                     break;
                 }
             }
-            return false;
+            // Above a ravine or tall canopy the floor may be outside the normal search.
+            var lower = position().add(random.nextDouble() * 4 - 2, -1, random.nextDouble() * 4 - 2);
+            if (!level().hasChunkAt(BlockPos.containing(lower)) || !clearFlightPath(lower)
+                    || !level().getFluidState(BlockPos.containing(lower)).isEmpty()) return false;
+            next = lower;
+            return true;
         }
 
         private boolean clearFlightPath(Vec3 spot) {
@@ -394,7 +402,22 @@ final class ShoreCrab extends PathfinderMob {
 
         @Override public boolean requiresUpdateEveryTick() { return true; }
 
-        @Override public void tick() { moveControl.setWantedPosition(next.x, next.y, next.z, .72); }
+        @Override public void tick() {
+            // PathfinderMob uses ground travel physics. Steer along the checked flight
+            // segment directly so its tiny airborne input isn't lost to drag.
+            var delta = next.subtract(position());
+            float yaw = (float)(Mth.atan2(-delta.x, delta.z) * Mth.RAD_TO_DEG);
+            setYRot(Mth.approachDegrees(getYRot(), yaw, 18));
+            setYBodyRot(getYRot());
+            setYHeadRot(getYRot());
+            double speed = Math.min(delta.length(), getAttributeValue(Attributes.FLYING_SPEED) * .6);
+            setDeltaMovement(getDeltaMovement().lerp(delta.normalize().scale(speed), .35));
+        }
+
+        @Override public void stop() {
+            setDeltaMovement(Vec3.ZERO);
+            next = null;
+        }
     }
 
     private final class CoastalAction extends Goal {
@@ -413,7 +436,7 @@ final class ShoreCrab extends PathfinderMob {
             return switch (motion) {
                 case FEIGN_CRAB -> onGround() && rushingPlayer(3) != null;
                 case SWIM_CRAB -> isInWater();
-                case SCALLOP -> (onGround() || isInWater()) && random.nextInt(8) == 0;
+                case SCALLOP -> tickCount >= 24 && (onGround() || isInWater());
                 default -> onGround() && random.nextInt(6) == 0;
             };
         }

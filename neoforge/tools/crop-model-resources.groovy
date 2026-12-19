@@ -215,8 +215,15 @@ return { File output, File tooling, File minecraftTextures ->
         art.leaf('fallen_leaf',9,1,3,3,5,'wilt_leaf',22.5,'x',[10,1,8],180)
     ]
     writeCrop(withered, cropModel(wiltedPlant,art.textures.dry_soil))
+    def wiltedIcon = cropModel(wiltedPlant + [
+            art.box('root_ball',[4,0,5],[12,3,11],'dry_soil'),
+            art.box('roots',[5,3,6],[11,4,10],'dry_soil')
+    ],art.textures.dry_soil)
+    wiltedIcon.display = [gui:[rotation:[22,-30,0],translation:[0,4,0],scale:[1.35,1.35,1.35]]]
+    write('models/item/withered_crop.json',wiltedIcon)
     crops.each { crop ->
         String id = crop.id
+        write("models/item/withered_${id}.json",[parent:'xbgd:item/withered_crop'])
         def variants = ['stage=3': [model: "xbgd:block/${withered}".toString()]]
         def modelFor = { index, count, variant = 1 ->
             if (id == 'tomato') return tomato(index,count)

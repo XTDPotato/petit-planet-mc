@@ -134,12 +134,24 @@ public final class CreatureGameTests {
         helper.assertTrue(meteor.getY() == ground.getY() + 2, "Spawn was not one block over the ground");
         var path = meteor.getDeltaMovement();
         double distance = meteor.position().subtract(player.position()).horizontalDistance();
-        helper.assertTrue(distance >= 10 && distance <= 16, "Spawn outside the expected ring");
+        helper.assertTrue(distance >= 11 && distance <= 13, "Spawn outside the expected ring");
         helper.assertTrue(MeteorSpawns.clearPass(meteor.position(), path, player.position()), "Meteor passed too close");
         helper.assertTrue(!MeteorSpawns.clearPass(meteor.position(), path, meteor.position().add(1, 0, 0))
                 && !MeteorSpawns.clearPass(meteor.position(), path, meteor.position().add(path.scale(120))),
                 "Another player near the spawn or in the flight path was ignored");
         helper.assertTrue(!MeteorSpawns.spawnNear(player), "Stacked two meteors near one player");
+        double closest = distance;
+        boolean inReach = false;
+        for (int i = 0; i < 140; i++) {
+            meteor.tick();
+            double separation = meteor.position().subtract(player.position()).horizontalDistance();
+            closest = Math.min(closest, separation);
+            if (separation < 3) {
+                var aim = meteor.getBoundingBox().getCenter().subtract(player.getEyePosition()).normalize();
+                inReach |= NetCapture.target(player, aim) == meteor;
+            }
+        }
+        helper.assertTrue(inReach && closest >= 2.2 && closest <= 2.3, "Meteor never reached net range: " + closest);
         meteor.discard();
 
         var testFlight = Xbgd.METEOR.get().create(level);
@@ -147,6 +159,13 @@ public final class CreatureGameTests {
         level.setBlockAndUpdate(ground.offset(-1, 1, 0), Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(ground.offset(0, 1, 0), Blocks.STONE.defaultBlockState());
         testFlight.setPos(start);
+        var wall = ground.east(2).above(2);
+        level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(wall.above(), Blocks.STONE.defaultBlockState());
+        helper.assertTrue(!testFlight.canPassNear(start.add(9, 0, 0), new Vec3(.105, 0, 0)),
+                "Meteor accepted an obstructed approach");
+        level.removeBlock(wall.above(), false);
+        level.removeBlock(wall, false);
         testFlight.setDeltaMovement(.105, 0, 0);
         testFlight.tick();
         helper.assertTrue(testFlight.getY() == start.y, "Meteor drifted vertically over level ground");
@@ -449,6 +468,54 @@ public final class CreatureGameTests {
         shellEscape(helper, oyster, oyster.max(), 281);
     }
 
+    // Keep ambient actions out of batches where approaching mock players can preempt them.
+    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "ambient_motion",
+            timeoutTicks = 320)
+    public static void wanderWithoutPlayers(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var origin = helper.absolutePos(BlockPos.ZERO);
+        var ids = List.of("bug_harvester_ant", "bug_helena_morpho", "shore_red_egg_crab",
+                "shore_sea_urchin", "shore_pearl_oyster", "shore_purple_scallop", "shore_six_rayed_star",
+                "shore_disk_abalone", "bug_grasshopper", "bug_blue_riverdamselfly");
+        var mobs = new ShoreCrab[ids.size()];
+        var previous = new Vec3[ids.size()];
+        var travel = new double[ids.size()];
+        for (int i = 0; i < ids.size(); i++) {
+            var floor = new BlockPos((origin.getX() & ~15) + 8, 100 + i * 12, (origin.getZ() & ~15) + 8);
+            for (var pos : BlockPos.betweenClosed(floor.offset(-7, 0, -7), floor.offset(7, 0, 7)))
+                level.setBlockAndUpdate(pos, Blocks.SANDSTONE.defaultBlockState());
+            var mob = ShoreSpecies.byId(ids.get(i)).entity.get().create(level);
+            mobs[i] = mob;
+            if (ids.get(i).equals("bug_blue_riverdamselfly")) {
+                for (var pos : BlockPos.betweenClosed(floor.offset(-6, 0, -6), floor.offset(6, 0, 6))) {
+                    level.setBlockAndUpdate(pos.below(), Blocks.SANDSTONE.defaultBlockState());
+                    level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
+                }
+                floor = floor.above();
+            }
+            previous[i] = Vec3.atBottomCenterOf(floor.above());
+            mob.setPos(previous[i]);
+            mob.setNoActionTime(150);
+            level.addFreshEntity(mob);
+        }
+        helper.onEachTick(() -> {
+            long tick = helper.getTick();
+            for (int i = 0; i < ids.size(); i++) {
+                var mob = mobs[i];
+                mob.setNoActionTime(150);
+                travel[i] += mob.position().subtract(previous[i]).horizontalDistance();
+                previous[i] = mob.position();
+                if (tick == 120 || tick == 290) {
+                    helper.assertTrue(mob.isAlive() && !mob.isFleeing() && travel[i] > .4,
+                            ids.get(i) + " stopped wandering at tick " + tick + ", distance " + travel[i]);
+                    travel[i] = 0;
+                }
+                if (tick == 290) mob.discard();
+            }
+            if (tick == 290) helper.succeed();
+        });
+    }
+
     private static BlockPos coastalArena(GameTestHelper helper, int height, int depth, int width) {
         var world = helper.getLevel();
         var floor = helper.absolutePos(BlockPos.ZERO).atY(height);
@@ -681,7 +748,7 @@ public final class CreatureGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", timeoutTicks = 55)
+    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "ambient_motion", timeoutTicks = 55)
     public static void swimmingCrab(GameTestHelper helper) {
         var world = helper.getLevel();
         for (int x = -1; x <= 3; x++) for (int z = -1; z <= 3; z++) {
@@ -770,7 +837,7 @@ public final class CreatureGameTests {
                 "Could not set test water biome: " + biome);
     }
 
-    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", timeoutTicks = 80)
+    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty", batch = "ambient_motion", timeoutTicks = 80)
     public static void treeCrawl(GameTestHelper helper) {
         var world = helper.getLevel();
         // Build around the vanilla empty template rather than relying on its dimensions.

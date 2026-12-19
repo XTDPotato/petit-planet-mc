@@ -76,6 +76,7 @@ final class SeasonCrop extends BushBlock implements EntityBlock {
         PARTICLES.register(bus);
         for (int i = 0; i < CROPS.size(); i++) {
             var block = CROPS.get(i);
+            Xbgd.ITEMS.registerSimpleItem("withered_" + CULTIVARS.get(i).id());
             Xbgd.ITEMS.register(CULTIVARS.get(i).id() + "_seeds", () ->
                     new net.minecraft.world.item.ItemNameBlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
         }
@@ -151,6 +152,8 @@ final class SeasonCrop extends BushBlock implements EntityBlock {
     }
 
     @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+        if (state.getValue(STAGE) == WITHERED)
+            return List.of(new ItemStack(BuiltInRegistries.ITEM.get(Xbgd.id("withered_" + CULTIVARS.get(family).id()))));
         if (!state.getValue(WILD) || !ripe(state)) return super.getDrops(state, builder);
         return List.of(wildProduce(state), seeds(family));
     }
