@@ -36,3 +36,4 @@ node_modules/
 /tools/
 /docs/*
 !/docs/media/
+!/docs/index.html
