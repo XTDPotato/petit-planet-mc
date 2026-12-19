@@ -1,0 +1,253 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.xbgd.shiitake",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [
+					0,
+					0.75,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "plant",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-1.5,
+								0,
+								-1.5
+							],
+							"size": [
+								3,
+								5,
+								3
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										4,
+										0
+									],
+									"uv_size": [
+										3,
+										5
+									]
+								},
+								"east": {
+									"uv": [
+										12,
+										0
+									],
+									"uv_size": [
+										3,
+										5
+									]
+								},
+								"south": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										3,
+										5
+									]
+								},
+								"west": {
+									"uv": [
+										8,
+										0
+									],
+									"uv_size": [
+										3,
+										5
+									]
+								},
+								"up": {
+									"uv": [
+										19,
+										3
+									],
+									"uv_size": [
+										-3,
+										-3
+									]
+								},
+								"down": {
+									"uv": [
+										23,
+										3
+									],
+									"uv_size": [
+										-3,
+										-3
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								-4.5,
+								5,
+								-4.5
+							],
+							"size": [
+								9,
+								3,
+								9
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										34,
+										0
+									],
+									"uv_size": [
+										9,
+										3
+									]
+								},
+								"east": {
+									"uv": [
+										54,
+										0
+									],
+									"uv_size": [
+										9,
+										3
+									]
+								},
+								"south": {
+									"uv": [
+										24,
+										0
+									],
+									"uv_size": [
+										9,
+										3
+									]
+								},
+								"west": {
+									"uv": [
+										44,
+										0
+									],
+									"uv_size": [
+										9,
+										3
+									]
+								},
+								"up": {
+									"uv": [
+										9,
+										15
+									],
+									"uv_size": [
+										-9,
+										-9
+									]
+								},
+								"down": {
+									"uv": [
+										19,
+										15
+									],
+									"uv_size": [
+										-9,
+										-9
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								-3,
+								8,
+								-3
+							],
+							"size": [
+								6,
+								2,
+								6
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										27,
+										6
+									],
+									"uv_size": [
+										6,
+										2
+									]
+								},
+								"east": {
+									"uv": [
+										41,
+										6
+									],
+									"uv_size": [
+										6,
+										2
+									]
+								},
+								"south": {
+									"uv": [
+										20,
+										6
+									],
+									"uv_size": [
+										6,
+										2
+									]
+								},
+								"west": {
+									"uv": [
+										34,
+										6
+									],
+									"uv_size": [
+										6,
+										2
+									]
+								},
+								"up": {
+									"uv": [
+										54,
+										12
+									],
+									"uv_size": [
+										-6,
+										-6
+									]
+								},
+								"down": {
+									"uv": [
+										61,
+										12
+									],
+									"uv_size": [
+										-6,
+										-6
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

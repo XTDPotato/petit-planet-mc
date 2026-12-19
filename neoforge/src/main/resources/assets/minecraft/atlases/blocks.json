@@ -1,0 +1,6 @@
+{
+  "sources": [
+    {"type": "single", "resource": "xbgd:gui/wheel/shovel"},
+    {"type": "single", "resource": "xbgd:gui/wheel/axe"}
+  ]
+}

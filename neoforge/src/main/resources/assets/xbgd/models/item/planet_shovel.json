@@ -1,0 +1,6 @@
+{
+  "loader":"neoforge:separate_transforms",
+  "textures":{"particle":"minecraft:block/oak_planks"},
+  "base":{"parent":"xbgd:item/planet_shovel_held"},
+  "perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{"layer0":"xbgd:item/planet_shovel_icon"}}}
+}

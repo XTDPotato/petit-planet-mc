@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "reversed=false": {"model": "xbgd:block/beach_drifting_star"},
+    "reversed=true": {"model": "xbgd:block/beach_drifting_star", "y": 180}
+  }
+}

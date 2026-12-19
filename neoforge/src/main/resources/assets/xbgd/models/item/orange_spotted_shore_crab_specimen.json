@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "xbgd:item/orange_spotted_shore_crab_specimen_icon"
+  },
+  "base": {
+    "parent": "xbgd:item/orange_spotted_shore_crab_specimen_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "xbgd:item/orange_spotted_shore_crab_specimen_icon"
+      }
+    }
+  }
+}

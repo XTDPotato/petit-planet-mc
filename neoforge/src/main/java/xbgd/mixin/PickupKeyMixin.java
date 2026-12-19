@@ -12,7 +12,9 @@ import xbgd.ClientParcels;
 abstract class PickupKeyMixin {
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void xbgd$pickup(long window, int key, int scan, int action, int modifiers, CallbackInfo callback) {
-        if (window == Minecraft.getInstance().getWindow().getWindow() && ClientParcels.pickupKey(key, action))
+        if (window == Minecraft.getInstance().getWindow().getWindow() &&
+                (xbgd.ClientExhaustion.interceptKey(key,scan,action)
+                        || xbgd.ClientFishing.interceptKey(key,scan,action) || ClientParcels.pickupKey(key, action)))
             callback.cancel();
     }
 }

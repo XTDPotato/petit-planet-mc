@@ -13,7 +13,6 @@ final class StrengthHudMotion {
     private long numberAt = -1000;
     private long lastWake = -1;
     private long showAt;
-    private long equipAt = -1000;
     private long lastFrame = -1;
     private float showFrom;
     private float opacityFrom;
@@ -24,7 +23,7 @@ final class StrengthHudMotion {
         if (target < 0) {
             displayed = strength;
             fill = (float) strength / capacity;
-        } else if (strength != target || capacity != this.capacity) {
+        } else if (strength != target) {
             if (strength < target) displayed = strength;
             else if (displayed == target) stepAt = now + COUNT_STEP_MS;
             wake(now);
@@ -33,7 +32,7 @@ final class StrengthHudMotion {
         this.capacity = capacity;
     }
 
-    void wake(long now) {
+    private void wake(long now) {
         if (lastWake < 0 || now > lastWake + IDLE_MS) {
             showFrom = scale(now);
             opacityFrom = opacity(now);
@@ -42,16 +41,12 @@ final class StrengthHudMotion {
         lastWake = now;
     }
 
-    void equip(long now) {
-        boolean alreadyVisible = lastWake >= 0 && now <= lastWake + IDLE_MS && now >= showAt + SHOW_MS;
+    void exhausted(long now) {
         wake(now);
-        if (alreadyVisible) equipAt = now;
     }
 
-    void reopen(long now) {
-        showFrom = opacityFrom = 0;
-        showAt = lastWake = now;
-        equipAt = -1000;
+    boolean visible(long now) {
+        return scale(now) >= .01f && opacity(now) >= .02f;
     }
 
     float scale(long now) {
@@ -60,9 +55,7 @@ final class StrengthHudMotion {
             return MealArt.springIn(1 - (now - lastWake - IDLE_MS) / (float) HIDE_MS);
         }
         float show = MealArt.springIn((now - showAt) / (float) SHOW_MS);
-        float equip = (now - equipAt) / (float) SHOW_MS;
-        float bounce = equip >= 0 && equip < 1 ? 0.13f * (float) (Math.sin(Math.PI * equip) * (1 - equip)) : 0;
-        return showFrom + (1 - showFrom) * show + bounce;
+        return showFrom + (1 - showFrom) * show;
     }
 
     float opacity(long now) {
@@ -77,10 +70,10 @@ final class StrengthHudMotion {
         long elapsed = lastFrame < 0 ? 0 : Math.min(now - lastFrame, 50);
         if (displayed < target && now >= stepAt && now != lastFrame) {
             // Keep each value visible for a frame even when the frame rate drops.
-            displayed++;
+            // Large command grants should settle promptly; food-sized gains still count by ones.
+            displayed += Math.max(1, (target - displayed) / 30);
             numberAt = now;
             stepAt = Math.max(stepAt + COUNT_STEP_MS, now);
-            if (displayed < target) wake(now);
         }
         lastFrame = now;
         float step = (float) -Math.expm1(-elapsed / 65.0);

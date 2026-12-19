@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": ["#xbgd:fish/river", "#xbgd:fish/mountain_lake", "#xbgd:fish/lowland_lake",
+    "#xbgd:fish/below_falls", "#minecraft:is_mountain", "#minecraft:is_forest",
+    "minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:cherry_grove",
+    "minecraft:snowy_plains", "minecraft:swamp", "minecraft:mangrove_swamp",
+    {"id":"#c:is_swamp","required":false}, {"id":"#c:is_lake","required":false}]
+}

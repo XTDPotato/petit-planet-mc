@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "xbgd:item/shore_deep_sea_coral_crab_icon"
+  }
+}

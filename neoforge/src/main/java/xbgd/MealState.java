@@ -46,6 +46,7 @@ public final class MealState {
             if (slot == -1) return MUSHROOM_SOUP;
             return slot > 0 && slot < catalog.length ? catalog[slot] : null;
         }
+        static Meal byId(String id) { return byId.get(id); }
         static Meal of(net.minecraft.world.item.ItemStack stack) {
             var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
             return id.getNamespace().equals(Xbgd.ID) ? byId.get(id.getPath()) : null;
@@ -57,7 +58,41 @@ public final class MealState {
 
     private final BigInteger[] counts = new BigInteger[Meal.values().length];
     private final Meal[] slots = new Meal[SLOT_COUNT];
+    private final int[] storedSlots = new int[SLOT_COUNT];
+
+    int carriedId(int index) { return slots[index] == null ? storedSlots[index] : slots[index].slotId(); }
+
+    boolean carriesId(int id) {
+        return carriedSlot(id) >= 0;
+    }
+
+    int carriedSlot(int id) {
+        for (int i = 0; i < SLOT_COUNT; i++) if (id != 0 && carriedId(i) == id) return i;
+        return -1;
+    }
+
+    boolean carryStored(int id) {
+        if (id >= -1 || carriesId(id)) return false;
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            if (carriedId(i) == 0) {
+                storedSlots[i] = id;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    int firstCarried() {
+        for (int i = 0; i < SLOT_COUNT; i++) if (carriedId(i) != 0) return carriedId(i);
+        return 0;
+    }
+
+    void prune(BackpackStorage storage) {
+        for (int i = 0; i < SLOT_COUNT; i++)
+            if (storedSlots[i] < -1 && storage.get(storedSlots[i]) == null) remove(i);
+    }
     private int strength;
+    private int coins;
     private int capacity = Meal.MUSHROOM_SOUP.strength;
 
     public MealState() {
@@ -65,7 +100,23 @@ public final class MealState {
     }
 
     public int strength() { return strength; }
+    public int coins() { return coins; }
+
+    boolean changeCoins(int delta) {
+        long next = (long) coins + delta;
+        if (next < 0 || next > Integer.MAX_VALUE) return false;
+        coins = (int) next;
+        return true;
+    }
     public int capacity() { return capacity; }
+    void changeStrength(int delta) {
+        strength = Math.clamp((long) strength + delta, 0, capacity);
+    }
+
+    void setCapacity(int maximum, boolean refill) {
+        capacity = maximum;
+        strength = refill ? maximum : Math.min(strength, maximum);
+    }
     public BigInteger count(Meal meal) { return counts[meal.ordinal()]; }
     public Meal slot(int index) { return slots[index]; }
 
@@ -82,9 +133,9 @@ public final class MealState {
     }
 
     public boolean carry(Meal meal) {
-        if (count(meal).signum() <= 0 || carries(meal)) return false;
+        if (meal.strength <= 0 || count(meal).signum() <= 0 || carries(meal)) return false;
         for (int index = 0; index < slots.length; index++) {
-            if (slots[index] == null) {
+            if (carriedId(index) == 0) {
                 slots[index] = meal;
                 return true;
             }
@@ -97,7 +148,10 @@ public final class MealState {
     }
 
     public void remove(int index) {
-        if (index >= 0 && index < slots.length) slots[index] = null;
+        if (index >= 0 && index < slots.length) {
+            slots[index] = null;
+            storedSlots[index] = 0;
+        }
     }
 
     public Meal nextMeal() {
@@ -131,9 +185,19 @@ public final class MealState {
         }
     }
 
-    public boolean spend(int amount) {
-        if (amount <= 0 || strength < amount) return false;
-        strength -= amount;
+    public boolean canCatch() {
+        return strength > 0;
+    }
+
+    public boolean spendForCatch() {
+        if (!canCatch()) return false;
+        strength = Math.max(0, strength - CATCH_COST);
+        return true;
+    }
+
+    boolean spendForWork() {
+        if (strength <= 0) return false;
+        strength--;
         return true;
     }
 
@@ -146,16 +210,19 @@ public final class MealState {
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("strength", strength);
+        tag.putInt("coins", coins);
         tag.putInt("capacity", capacity);
         for (Meal meal : Meal.catalog) if (count(meal).signum() > 0) tag.putString(meal.id, count(meal).toString());
         for (int index = 0; index < slots.length; index++) {
             if (slots[index] != null) tag.putString("slot" + index, slots[index].id);
+            else if (storedSlots[index] < -1) tag.putInt("storedSlot" + index, storedSlots[index]);
         }
         return tag;
     }
 
     public static MealState load(CompoundTag tag) {
         MealState state = new MealState();
+        state.coins = Math.max(0, tag.getInt("coins"));
         if (tag.contains("capacity", Tag.TAG_INT)) state.capacity = Math.max(1, tag.getInt("capacity"));
         state.strength = Math.clamp(tag.getInt("strength"), 0, state.capacity);
         for (Meal meal : Meal.values()) {
@@ -173,6 +240,10 @@ public final class MealState {
                     state.slots[index] = meal;
                 }
             }
+        }
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            int id = tag.getInt("storedSlot" + i);
+            if (id < -1 && state.slot(i) == null && !state.carriesId(id)) state.storedSlots[i] = id;
         }
         return state;
     }

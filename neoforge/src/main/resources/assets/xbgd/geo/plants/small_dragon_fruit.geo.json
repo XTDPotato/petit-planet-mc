@@ -1,0 +1,267 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.xbgd.small_dragon_fruit",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 1.5,
+				"visible_bounds_offset": [
+					0,
+					0.25,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "plant",
+					"pivot": [
+						0,
+						0,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-2.5,
+								0,
+								-2.5
+							],
+							"size": [
+								5,
+								6,
+								5
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										6,
+										0
+									],
+									"uv_size": [
+										5,
+										6
+									]
+								},
+								"east": {
+									"uv": [
+										18,
+										0
+									],
+									"uv_size": [
+										5,
+										6
+									]
+								},
+								"south": {
+									"uv": [
+										0,
+										0
+									],
+									"uv_size": [
+										5,
+										6
+									]
+								},
+								"west": {
+									"uv": [
+										12,
+										0
+									],
+									"uv_size": [
+										5,
+										6
+									]
+								},
+								"up": {
+									"uv": [
+										29,
+										5
+									],
+									"uv_size": [
+										-5,
+										-5
+									]
+								},
+								"down": {
+									"uv": [
+										35,
+										5
+									],
+									"uv_size": [
+										-5,
+										-5
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								-4.5,
+								1,
+								0
+							],
+							"size": [
+								9,
+								7,
+								0
+							],
+							"pivot": [
+								0,
+								3,
+								0
+							],
+							"rotation": [
+								0,
+								-45,
+								0
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										45,
+										0
+									],
+									"uv_size": [
+										-9,
+										7
+									]
+								},
+								"south": {
+									"uv": [
+										36,
+										0
+									],
+									"uv_size": [
+										9,
+										7
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								-4.5,
+								1,
+								0
+							],
+							"size": [
+								9,
+								7,
+								0
+							],
+							"pivot": [
+								0,
+								3,
+								0
+							],
+							"rotation": [
+								0,
+								45,
+								0
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										45,
+										0
+									],
+									"uv_size": [
+										-9,
+										7
+									]
+								},
+								"south": {
+									"uv": [
+										36,
+										0
+									],
+									"uv_size": [
+										9,
+										7
+									]
+								}
+							}
+						},
+						{
+							"origin": [
+								-1.5,
+								6,
+								-1.5
+							],
+							"size": [
+								3,
+								2,
+								3
+							],
+							"uv": {
+								"north": {
+									"uv": [
+										50,
+										0
+									],
+									"uv_size": [
+										3,
+										2
+									]
+								},
+								"east": {
+									"uv": [
+										58,
+										0
+									],
+									"uv_size": [
+										3,
+										2
+									]
+								},
+								"south": {
+									"uv": [
+										46,
+										0
+									],
+									"uv_size": [
+										3,
+										2
+									]
+								},
+								"west": {
+									"uv": [
+										54,
+										0
+									],
+									"uv_size": [
+										3,
+										2
+									]
+								},
+								"up": {
+									"uv": [
+										3,
+										11
+									],
+									"uv_size": [
+										-3,
+										-3
+									]
+								},
+								"down": {
+									"uv": [
+										7,
+										11
+									],
+									"uv_size": [
+										-3,
+										-3
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

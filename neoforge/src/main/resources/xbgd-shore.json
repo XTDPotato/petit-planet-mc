@@ -1,0 +1,1089 @@
+[
+  {
+    "id": "shore_true_lobster",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 4600,
+    "max": 6600,
+    "recordedPrice": 78,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      60,
+      66,
+      78
+    ],
+    "latin": "Homarus americanus"
+  },
+  {
+    "id": "shore_hermit_crab",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 540,
+    "max": 900,
+    "recordedPrice": 32,
+    "mobile": true,
+    "ground": "sand",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      25,
+      28,
+      32
+    ],
+    "latin": "Paguristes cadentai"
+  },
+  {
+    "id": "shore_tiger_prawn",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 680,
+    "max": 1200,
+    "recordedPrice": 29,
+    "mobile": true,
+    "ground": "sand",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      22,
+      24,
+      29
+    ],
+    "latin": "Penaeus esculentus"
+  },
+  {
+    "id": "shore_sea_urchin",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 1000,
+    "max": 1700,
+    "recordedPrice": 31,
+    "mobile": false,
+    "ground": "rock",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      24,
+      26,
+      31
+    ],
+    "latin": "Hemicentrotus pulcherrimus"
+  },
+  {
+    "id": "shore_red_egg_crab",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 900,
+    "max": 1800,
+    "recordedPrice": 34,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      26,
+      29,
+      34
+    ],
+    "latin": "Atergatis integerrimus"
+  },
+  {
+    "id": "shore_heart_cockle",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 400,
+    "max": 800,
+    "recordedPrice": 83,
+    "mobile": false,
+    "ground": "sand",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      64,
+      70,
+      83
+    ],
+    "latin": "Corculum cardissa"
+  },
+  {
+    "id": "shore_flat_rock_crab",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "day",
+    "weather": null,
+    "quality": 3,
+    "min": 520,
+    "max": 920,
+    "recordedPrice": 78,
+    "mobile": true,
+    "ground": "rock",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      60,
+      66,
+      78
+    ],
+    "latin": "Percnon planissimum"
+  },
+  {
+    "id": "shore_tuxedo_sea_urchin",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "night",
+    "weather": null,
+    "quality": 3,
+    "min": 1000,
+    "max": 1700,
+    "recordedPrice": 75,
+    "mobile": false,
+    "ground": "rock",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      58,
+      64,
+      75
+    ],
+    "latin": "Mespilia globulus"
+  },
+  {
+    "id": "shore_pearl_oyster",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 1200,
+    "max": 2400,
+    "recordedPrice": 32,
+    "mobile": false,
+    "ground": "rock",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      25,
+      28,
+      32
+    ],
+    "latin": "Pinctada margaritifera"
+  },
+  {
+    "id": "shore_neptune_lobster",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 4,
+    "min": 1440,
+    "max": 2160,
+    "recordedPrice": 342,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      263,
+      289,
+      342
+    ],
+    "latin": "Metanephrops neptunus"
+  },
+  {
+    "id": "shore_fire_urchin",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "day",
+    "weather": null,
+    "quality": 4,
+    "min": 1000,
+    "max": 1700,
+    "recordedPrice": 278,
+    "mobile": false,
+    "ground": "rock",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      214,
+      235,
+      278
+    ],
+    "latin": "Astropyga radiata"
+  },
+  {
+    "id": "shore_spiny_blind_lobster",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 4,
+    "min": 1440,
+    "max": 2160,
+    "recordedPrice": 286,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      220,
+      242,
+      286
+    ],
+    "latin": "Acanthacaris caeca"
+  },
+  {
+    "id": "shore_deep_sea_coral_crab",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "night",
+    "weather": null,
+    "quality": 4,
+    "min": 520,
+    "max": 920,
+    "recordedPrice": 325,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      250,
+      275,
+      325
+    ],
+    "latin": "Hexagonaloides bathyalis"
+  },
+  {
+    "id": "shore_moon_crab",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 520,
+    "max": 920,
+    "recordedPrice": 29,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      22,
+      24,
+      29
+    ],
+    "latin": "Matuta victor"
+  },
+  {
+    "id": "shore_banded_coral_shrimp",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 280,
+    "max": 500,
+    "recordedPrice": 78,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      60,
+      66,
+      78
+    ],
+    "latin": "Stenopus hispidus"
+  },
+  {
+    "id": "shore_thorny_oyster",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 4,
+    "min": 400,
+    "max": 800,
+    "recordedPrice": 286,
+    "mobile": false,
+    "ground": "rock",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      220,
+      242,
+      286
+    ],
+    "latin": "Spondylus"
+  },
+  {
+    "id": "shore_scalloped_spiny_lobster",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 3100,
+    "max": 6200,
+    "recordedPrice": 38,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      29,
+      32,
+      38
+    ],
+    "latin": "Panulirus homarus"
+  },
+  {
+    "id": "shore_fiddler_crab",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "day",
+    "weather": "rain",
+    "quality": 4,
+    "min": 520,
+    "max": 920,
+    "recordedPrice": 291,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      224,
+      246,
+      291
+    ],
+    "latin": "Tubuca arcuata"
+  },
+  {
+    "id": "shore_ornate_rock_lobster",
+    "habitat": "intertidal",
+    "region": "hexia",
+    "time": "all",
+    "weather": null,
+    "quality": 4,
+    "min": 3100,
+    "max": 6200,
+    "recordedPrice": 360,
+    "mobile": true,
+    "ground": "rock",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      277,
+      305,
+      360
+    ],
+    "latin": "Panulirus ornatus"
+  },
+  {
+    "id": "shore_sally_lightfoot_crab",
+    "habitat": "intertidal",
+    "region": "taffeh",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 520,
+    "max": 920,
+    "recordedPrice": 90,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      69,
+      76,
+      90
+    ],
+    "latin": "Grapsus grapsus"
+  },
+  {
+    "id": "shore_pink_spiny_lobster",
+    "habitat": "intertidal",
+    "region": "taffeh",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 5100,
+    "max": 6300,
+    "recordedPrice": 66,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      51,
+      56,
+      66
+    ],
+    "latin": "Metanephrops mozambicus"
+  },
+  {
+    "id": "shore_red_spotted_porcelain_crab",
+    "habitat": "intertidal",
+    "region": "hexia",
+    "time": "all",
+    "weather": null,
+    "quality": 4,
+    "min": 520,
+    "max": 920,
+    "recordedPrice": 264,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      203,
+      223,
+      264
+    ],
+    "latin": "Neopetrolisthes maculatus"
+  },
+  {
+    "id": "shore_mantis_shrimp",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "night",
+    "weather": null,
+    "quality": 0,
+    "min": 1300,
+    "max": 2100,
+    "recordedPrice": 32,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "spring"
+    ],
+    "tool": "tongs",
+    "sell": [
+      25,
+      28,
+      32
+    ],
+    "latin": "Oratosquilla oratoria"
+  },
+  {
+    "id": "shore_bean_shaped_fist_crab",
+    "habitat": "intertidal",
+    "region": "hexia",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 520,
+    "max": 920,
+    "recordedPrice": 78,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "tool": "tongs",
+    "sell": [
+      60,
+      66,
+      78
+    ],
+    "latin": "Pyrhila pisum"
+  },
+  {
+    "id": "shore_skunk_cleaner_shrimp",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 280,
+    "max": 500,
+    "recordedPrice": 77,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "tool": "tongs",
+    "sell": [
+      59,
+      65,
+      77
+    ],
+    "latin": "Lysmata amboinensis"
+  },
+  {
+    "id": "shore_green_sea_urchin",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "night",
+    "weather": null,
+    "quality": 3,
+    "min": 1000,
+    "max": 1700,
+    "recordedPrice": 78,
+    "mobile": false,
+    "ground": "rock",
+    "seasons": [
+      "spring"
+    ],
+    "tool": "tongs",
+    "sell": [
+      60,
+      66,
+      78
+    ],
+    "latin": "Lytechinus variegatus"
+  },
+  {
+    "id": "shore_striped_bumblebee_shrimp",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "day",
+    "weather": null,
+    "quality": 3,
+    "min": 280,
+    "max": 500,
+    "recordedPrice": 66,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "tool": "tongs",
+    "sell": [
+      51,
+      56,
+      66
+    ],
+    "latin": "Gnathophyllum americanum"
+  },
+  {
+    "id": "shore_magnificent_anemone_shrimp",
+    "habitat": "intertidal",
+    "region": "taffeh",
+    "time": "day",
+    "weather": null,
+    "quality": 3,
+    "min": 280,
+    "max": 500,
+    "recordedPrice": 78,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "tool": "tongs",
+    "sell": [
+      60,
+      66,
+      78
+    ],
+    "latin": "Ancylomenes magnificus"
+  },
+  {
+    "id": "shore_painted_lobster",
+    "habitat": "intertidal",
+    "region": "all",
+    "time": "all",
+    "weather": null,
+    "quality": 4,
+    "min": 3100,
+    "max": 6200,
+    "recordedPrice": 286,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "spring"
+    ],
+    "tool": "tongs",
+    "sell": [
+      220,
+      242,
+      286
+    ],
+    "latin": "Panulirus versicolor"
+  },
+  {
+    "id": "shore_multicolored_spiny_oyster",
+    "habitat": "intertidal",
+    "region": "hexia",
+    "time": "all",
+    "weather": null,
+    "quality": 4,
+    "min": 2000,
+    "max": 3500,
+    "recordedPrice": 292,
+    "mobile": false,
+    "ground": "rock",
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "tool": "tongs",
+    "sell": [
+      225,
+      248,
+      292
+    ],
+    "latin": "Spondylus varius"
+  },
+  {
+    "id": "shore_ribbed_cockle",
+    "habitat": "intertidal",
+    "region": "taffeh",
+    "time": "night",
+    "weather": null,
+    "quality": 4,
+    "min": 1200,
+    "max": 2400,
+    "recordedPrice": 252,
+    "mobile": false,
+    "ground": "sand",
+    "seasons": [
+      "spring",
+      "summer"
+    ],
+    "tool": "tongs",
+    "sell": [
+      194,
+      213,
+      252
+    ],
+    "latin": "costatum cardium"
+  },
+  {
+    "id": "shore_striped_hermit_crab",
+    "habitat": "intertidal",
+    "region": "hexia_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 540,
+    "max": 900,
+    "recordedPrice": 79,
+    "mobile": true,
+    "ground": "sand",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      61,
+      67,
+      79
+    ],
+    "latin": "Ciliopagurus strigatus"
+  },
+  {
+    "id": "shore_six_rayed_star",
+    "habitat": "intertidal",
+    "region": "hexia_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 2000,
+    "max": 4000,
+    "recordedPrice": 73,
+    "mobile": false,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      56,
+      62,
+      73
+    ],
+    "latin": "eptasterias hexactis"
+  },
+  {
+    "id": "shore_candy_striped_shrimp",
+    "habitat": "intertidal",
+    "region": "hexia_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 280,
+    "max": 500,
+    "recordedPrice": 74,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      57,
+      63,
+      74
+    ],
+    "latin": "Lebbeus grandimanus"
+  },
+  {
+    "id": "shore_rainbow_mantis_shrimp",
+    "habitat": "intertidal",
+    "region": "hexia_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 4,
+    "min": 1300,
+    "max": 2100,
+    "recordedPrice": 282,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      217,
+      239,
+      282
+    ],
+    "latin": "Odontodactylus japonicus"
+  },
+  {
+    "id": "shore_black_crab",
+    "habitat": "intertidal",
+    "region": "hexia_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 900,
+    "max": 1800,
+    "recordedPrice": 26,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      20,
+      22,
+      26
+    ],
+    "latin": "Scylla serrata"
+  },
+  {
+    "id": "shore_cushion_star",
+    "habitat": "intertidal",
+    "region": "hexia_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 600,
+    "max": 1200,
+    "recordedPrice": 30,
+    "mobile": false,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      23,
+      25,
+      30
+    ],
+    "latin": "Asterinidae"
+  },
+  {
+    "id": "shore_morning_sun_star",
+    "habitat": "intertidal",
+    "region": "hexia_islet",
+    "time": "day",
+    "weather": null,
+    "quality": 3,
+    "min": 2000,
+    "max": 4000,
+    "recordedPrice": 78,
+    "mobile": false,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      60,
+      66,
+      78
+    ],
+    "latin": "Soaster dawsoni"
+  },
+  {
+    "id": "shore_pronghorn_spiny_lobster",
+    "habitat": "intertidal",
+    "region": "hexia_islet",
+    "time": "night",
+    "weather": null,
+    "quality": 4,
+    "min": 3100,
+    "max": 6200,
+    "recordedPrice": 277,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      213,
+      234,
+      277
+    ],
+    "latin": "Panulirus penicillatus"
+  },
+  {
+    "id": "shore_purple_scallop",
+    "habitat": "intertidal",
+    "region": "taffeh_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 1200,
+    "max": 2400,
+    "recordedPrice": 78,
+    "mobile": false,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      60,
+      66,
+      78
+    ],
+    "latin": "Argopecten purpuratus"
+  },
+  {
+    "id": "shore_angel_red_shrimp",
+    "habitat": "intertidal",
+    "region": "taffeh_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 680,
+    "max": 1200,
+    "recordedPrice": 88,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      68,
+      75,
+      88
+    ],
+    "latin": "Pleoticus muelleri"
+  },
+  {
+    "id": "shore_hingebeak_shrimp",
+    "habitat": "intertidal",
+    "region": "taffeh_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 280,
+    "max": 500,
+    "recordedPrice": 91,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      70,
+      77,
+      91
+    ],
+    "latin": "Rhynchocinetes durbanensis"
+  },
+  {
+    "id": "shore_zebra_mantis_shrimp",
+    "habitat": "intertidal",
+    "region": "taffeh_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 4,
+    "min": 1300,
+    "max": 2100,
+    "recordedPrice": 264,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      203,
+      223,
+      264
+    ],
+    "latin": "Lysiosquillina scabricauda"
+  },
+  {
+    "id": "shore_flower_crab",
+    "habitat": "intertidal",
+    "region": "taffeh_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 0,
+    "min": 900,
+    "max": 1800,
+    "recordedPrice": 36,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      28,
+      31,
+      36
+    ],
+    "latin": "Portunus pelagicus"
+  },
+  {
+    "id": "shore_peacock_mantis_shrimp",
+    "habitat": "intertidal",
+    "region": "taffeh_islet",
+    "time": "night",
+    "weather": null,
+    "quality": 4,
+    "min": 1300,
+    "max": 2100,
+    "recordedPrice": 222,
+    "mobile": true,
+    "ground": "both",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      171,
+      188,
+      222
+    ],
+    "latin": "Odontodactylus scyllarus"
+  },
+  {
+    "id": "shore_disk_abalone",
+    "habitat": "intertidal",
+    "region": "taffeh_islet",
+    "time": "day",
+    "weather": null,
+    "quality": 0,
+    "min": 400,
+    "max": 800,
+    "recordedPrice": 31,
+    "mobile": false,
+    "ground": "rock",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      24,
+      26,
+      31
+    ],
+    "latin": "Haliotis discus"
+  },
+  {
+    "id": "shore_flat_clawed_hermit_crab",
+    "habitat": "intertidal",
+    "region": "taffeh_islet",
+    "time": "all",
+    "weather": null,
+    "quality": 3,
+    "min": 540,
+    "max": 900,
+    "recordedPrice": 78,
+    "mobile": true,
+    "ground": "sand",
+    "seasons": [
+      "all"
+    ],
+    "tool": "tongs",
+    "sell": [
+      60,
+      66,
+      78
+    ],
+    "latin": "Coenobita compressus"
+  }
+]

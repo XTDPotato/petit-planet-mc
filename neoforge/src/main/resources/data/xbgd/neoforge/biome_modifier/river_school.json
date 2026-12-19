@@ -1,0 +1,5 @@
+{"type":"neoforge:add_spawns","biomes":"#xbgd:fish/freshwater","spawners":[
+  {"type":"xbgd:small_fish_school","weight":5,"minCount":1,"maxCount":1},
+  {"type":"xbgd:medium_fish","weight":4,"minCount":1,"maxCount":1},
+  {"type":"xbgd:large_fish","weight":1,"minCount":1,"maxCount":1}
+]}

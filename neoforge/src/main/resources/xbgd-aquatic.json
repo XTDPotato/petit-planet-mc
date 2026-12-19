@@ -1,0 +1,1253 @@
+[
+  {
+    "id": "fish_yi_mei_dao_ren_yu",
+    "reference": 7,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 43
+  },
+  {
+    "id": "fish_qi_cai_shui_jing_qi",
+    "reference": 46,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 38
+  },
+  {
+    "id": "fish_tricolor_koi",
+    "reference": 1,
+    "sea": false,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 35
+  },
+  {
+    "id": "fish_dong_xing_ban",
+    "reference": 127,
+    "sea": true,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 33
+  },
+  {
+    "id": "fish_zhu_ci_gai_yu",
+    "reference": 83,
+    "sea": true,
+    "quality": 3,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 37
+  },
+  {
+    "id": "fish_yun_wen_she_shan",
+    "reference": 125,
+    "sea": true,
+    "quality": 3,
+    "minSize": 6000,
+    "maxSize": 12000,
+    "price": 34
+  },
+  {
+    "id": "fish_ya_dong_gui",
+    "reference": 42,
+    "sea": false,
+    "quality": 4,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 170
+  },
+  {
+    "id": "fish_bo_shi_ren_li_yu",
+    "reference": 63,
+    "sea": false,
+    "quality": 3,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 37
+  },
+  {
+    "id": "fish_xie_li",
+    "reference": 66,
+    "sea": false,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 37
+  },
+  {
+    "id": "fish_ban_guang_mi_guang_sai_yu",
+    "reference": 132,
+    "sea": true,
+    "quality": 3,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 37
+  },
+  {
+    "id": "fish_shuang_dai_hu_li_yu",
+    "reference": 110,
+    "sea": true,
+    "quality": 3,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 40
+  },
+  {
+    "id": "fish_zhe_luo_gui",
+    "reference": 16,
+    "sea": false,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 220
+  },
+  {
+    "id": "fish_si_xian_la_long_yu",
+    "reference": 103,
+    "sea": true,
+    "quality": 3,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 38
+  },
+  {
+    "id": "fish_di_tu_yu",
+    "reference": 27,
+    "sea": false,
+    "quality": 3,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 40
+  },
+  {
+    "id": "fish_duo_bao_yu",
+    "reference": 113,
+    "sea": true,
+    "quality": 1,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 14
+  },
+  {
+    "id": "fish_duo_lin_sha_li_hong",
+    "reference": 69,
+    "sea": false,
+    "quality": 4,
+    "minSize": 7500,
+    "maxSize": 15000,
+    "price": 173
+  },
+  {
+    "id": "fish_da_tou_yin_man",
+    "reference": 72,
+    "sea": false,
+    "quality": 4,
+    "minSize": 4200,
+    "maxSize": 8400,
+    "price": 185
+  },
+  {
+    "id": "fish_da_ya_ban_ping",
+    "reference": 116,
+    "sea": true,
+    "quality": 1,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 14
+  },
+  {
+    "id": "fish_da_ma_ha_yu",
+    "reference": 48,
+    "sea": false,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 33
+  },
+  {
+    "id": "fish_dai_huang_yu",
+    "reference": 84,
+    "sea": true,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 38
+  },
+  {
+    "id": "fish_tai_yang_yu",
+    "reference": 11,
+    "sea": false,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 36
+  },
+  {
+    "id": "fish_kong_que_ping",
+    "reference": 137,
+    "sea": true,
+    "quality": 4,
+    "minSize": 3000,
+    "maxSize": 6000,
+    "price": 166
+  },
+  {
+    "id": "fish_zhai_ni_yu",
+    "reference": 79,
+    "sea": true,
+    "quality": 3,
+    "minSize": 600,
+    "maxSize": 1000,
+    "price": 38
+  },
+  {
+    "id": "fish_xiao_chou_yu",
+    "reference": 109,
+    "sea": true,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 36
+  },
+  {
+    "id": "fish_xiao_dun_li",
+    "reference": 23,
+    "sea": false,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 167
+  },
+  {
+    "id": "fish_xiao_lin_quan_ya_yu",
+    "reference": 121,
+    "sea": true,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 34
+  },
+  {
+    "id": "fish_xiao_huang_yu",
+    "reference": 93,
+    "sea": true,
+    "quality": 1,
+    "minSize": 1200,
+    "maxSize": 2400,
+    "price": 16
+  },
+  {
+    "id": "fish_ju_gu_she_yu",
+    "reference": 51,
+    "sea": false,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 153
+  },
+  {
+    "id": "fish_di_wang_san_jian_yu",
+    "reference": 30,
+    "sea": false,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 37
+  },
+  {
+    "id": "fish_di_wang_gui",
+    "reference": 130,
+    "sea": true,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 38
+  },
+  {
+    "id": "fish_dai_wen_gou_yu",
+    "reference": 65,
+    "sea": false,
+    "quality": 3,
+    "minSize": 1200,
+    "maxSize": 2400,
+    "price": 42
+  },
+  {
+    "id": "fish_gong_wen_ci_gai_yu",
+    "reference": 115,
+    "sea": true,
+    "quality": 1,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 17
+  },
+  {
+    "id": "fish_cai_shi_pang_pi",
+    "reference": 38,
+    "sea": false,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 36
+  },
+  {
+    "id": "fish_cai_hong_xian_nv_long_yu",
+    "reference": 120,
+    "sea": true,
+    "quality": 4,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 206
+  },
+  {
+    "id": "fish_cai_hong_lei_long",
+    "reference": 40,
+    "sea": false,
+    "quality": 4,
+    "minSize": 3000,
+    "maxSize": 6000,
+    "price": 160
+  },
+  {
+    "id": "fish_cai_hong_gui",
+    "reference": 58,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 40
+  },
+  {
+    "id": "fish_cai_hong_diao",
+    "reference": 20,
+    "sea": false,
+    "quality": 1,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 16
+  },
+  {
+    "id": "fish_ban_yao_dan_kong_tun",
+    "reference": 4,
+    "sea": false,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 37
+  },
+  {
+    "id": "fish_an_wen_dong_fang_tun",
+    "reference": 55,
+    "sea": false,
+    "quality": 1,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 16
+  },
+  {
+    "id": "fish_an_lei_long",
+    "reference": 28,
+    "sea": false,
+    "quality": 4,
+    "minSize": 3000,
+    "maxSize": 6000,
+    "price": 180
+  },
+  {
+    "id": "fish_bao_jun_yin_ban",
+    "reference": 33,
+    "sea": false,
+    "quality": 4,
+    "minSize": 6000,
+    "maxSize": 12000,
+    "price": 183
+  },
+  {
+    "id": "fish_yue_liang_yu",
+    "reference": 81,
+    "sea": true,
+    "quality": 4,
+    "minSize": 11000,
+    "maxSize": 20900,
+    "price": 189
+  },
+  {
+    "id": "fish_song_qiu_yu",
+    "reference": 82,
+    "sea": true,
+    "quality": 3,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 30
+  },
+  {
+    "id": "fish_heng_dai_chun_yu",
+    "reference": 95,
+    "sea": true,
+    "quality": 3,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 40
+  },
+  {
+    "id": "fish_ying_zun",
+    "reference": 52,
+    "sea": false,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 37
+  },
+  {
+    "id": "fish_shui_hu_yu",
+    "reference": 25,
+    "sea": false,
+    "quality": 1,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 16
+  },
+  {
+    "id": "fish_chi_zhao_gong_yu",
+    "reference": 49,
+    "sea": false,
+    "quality": 3,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 38
+  },
+  {
+    "id": "fish_sha_ding_yu",
+    "reference": 85,
+    "sea": true,
+    "quality": 1,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 15
+  },
+  {
+    "id": "fish_hai_cao_long_yu",
+    "reference": 122,
+    "sea": true,
+    "quality": 4,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 184
+  },
+  {
+    "id": "fish_dan_hong_mo_tou_yu",
+    "reference": 61,
+    "sea": false,
+    "quality": 1,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 20
+  },
+  {
+    "id": "fish_dan_hei_nie_li_yu",
+    "reference": 45,
+    "sea": false,
+    "quality": 1,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 16
+  },
+  {
+    "id": "fish_zhu_guang_yu",
+    "reference": 87,
+    "sea": true,
+    "quality": 3,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 44
+  },
+  {
+    "id": "fish_shi_ping",
+    "reference": 133,
+    "sea": true,
+    "quality": 3,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 36
+  },
+  {
+    "id": "fish_mei_gui_dan",
+    "reference": 10,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 37
+  },
+  {
+    "id": "fish_jia_kao_yu",
+    "reference": 96,
+    "sea": true,
+    "quality": 3,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 37
+  },
+  {
+    "id": "fish_dian_guang_du_yao_deng",
+    "reference": 47,
+    "sea": false,
+    "quality": 4,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 161
+  },
+  {
+    "id": "fish_bai_yun_jin_si_yu",
+    "reference": 15,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 31
+  },
+  {
+    "id": "fish_bai_ban_gou_yu",
+    "reference": 70,
+    "sea": false,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 174
+  },
+  {
+    "id": "fish_huang_di_xing_ban",
+    "reference": 114,
+    "sea": true,
+    "quality": 4,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 162
+  },
+  {
+    "id": "fish_zhen_duo_ji_lin_tun",
+    "reference": 131,
+    "sea": true,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 39
+  },
+  {
+    "id": "fish_xiang_tun",
+    "reference": 107,
+    "sea": true,
+    "quality": 3,
+    "minSize": 600,
+    "maxSize": 1000,
+    "price": 38
+  },
+  {
+    "id": "fish_tang_guo_ban_dian_qiu",
+    "reference": 60,
+    "sea": false,
+    "quality": 3,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 39
+  },
+  {
+    "id": "fish_red_moon_snakehead",
+    "reference": 8,
+    "sea": false,
+    "quality": 4,
+    "minSize": 3000,
+    "maxSize": 6000,
+    "price": 180
+  },
+  {
+    "id": "fish_hong_dian_shi_ban_yu",
+    "reference": 102,
+    "sea": true,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 36
+  },
+  {
+    "id": "fish_hong_wen_ci_qiu",
+    "reference": 9,
+    "sea": false,
+    "quality": 3,
+    "minSize": 4200,
+    "maxSize": 8400,
+    "price": 35
+  },
+  {
+    "id": "fish_hong_wen_gui",
+    "reference": 43,
+    "sea": false,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 38
+  },
+  {
+    "id": "fish_hong_lv_deng_yu",
+    "reference": 26,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 37
+  },
+  {
+    "id": "fish_hong_bo_he_shen_xian_yu",
+    "reference": 91,
+    "sea": true,
+    "quality": 4,
+    "minSize": 600,
+    "maxSize": 1000,
+    "price": 190
+  },
+  {
+    "id": "fish_hong_shan_yu",
+    "reference": 73,
+    "sea": true,
+    "quality": 1,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 16
+  },
+  {
+    "id": "fish_hong_zuan_xi_qiu",
+    "reference": 34,
+    "sea": false,
+    "quality": 3,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 36
+  },
+  {
+    "id": "fish_hong_gui",
+    "reference": 18,
+    "sea": false,
+    "quality": 4,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 130
+  },
+  {
+    "id": "fish_luo_fei_yu",
+    "reference": 19,
+    "sea": false,
+    "quality": 1,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 14
+  },
+  {
+    "id": "fish_mei_li_yue_die_yu",
+    "reference": 89,
+    "sea": true,
+    "quality": 4,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 189
+  },
+  {
+    "id": "fish_fei_cui_ban_ma_yu",
+    "reference": 53,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 43
+  },
+  {
+    "id": "fish_fan_che_tun",
+    "reference": 126,
+    "sea": true,
+    "quality": 4,
+    "minSize": 12000,
+    "maxSize": 21600,
+    "price": 182
+  },
+  {
+    "id": "fish_lao_hu_ban",
+    "reference": 129,
+    "sea": true,
+    "quality": 1,
+    "minSize": 6000,
+    "maxSize": 12000,
+    "price": 20
+  },
+  {
+    "id": "fish_hua_wei_yan_hong",
+    "reference": 77,
+    "sea": true,
+    "quality": 4,
+    "minSize": 7500,
+    "maxSize": 15000,
+    "price": 177
+  },
+  {
+    "id": "fish_hua_yi",
+    "reference": 86,
+    "sea": true,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 45
+  },
+  {
+    "id": "fish_hua_qiu",
+    "reference": 44,
+    "sea": false,
+    "quality": 3,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 33
+  },
+  {
+    "id": "fish_cao_sheng_kong_long_yu",
+    "reference": 31,
+    "sea": false,
+    "quality": 4,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 173
+  },
+  {
+    "id": "fish_cao_yu",
+    "reference": 2,
+    "sea": false,
+    "quality": 1,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 14
+  },
+  {
+    "id": "fish_lan_dao_yu",
+    "reference": 41,
+    "sea": false,
+    "quality": 1,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 16
+  },
+  {
+    "id": "fish_lan_ci_wei_yu",
+    "reference": 98,
+    "sea": true,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 44
+  },
+  {
+    "id": "fish_lan_tang_wang_yu",
+    "reference": 78,
+    "sea": true,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 44
+  },
+  {
+    "id": "fish_lan_dai_he_bao_yu",
+    "reference": 90,
+    "sea": true,
+    "quality": 1,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 16
+  },
+  {
+    "id": "fish_lan_ban_tiao_wei_hong",
+    "reference": 135,
+    "sea": true,
+    "quality": 3,
+    "minSize": 6000,
+    "maxSize": 9500,
+    "price": 38
+  },
+  {
+    "id": "fish_lan_yi_lan_zhen_zhu",
+    "reference": 32,
+    "sea": false,
+    "quality": 4,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 141
+  },
+  {
+    "id": "fish_lan_qi_jin_qiang_yu",
+    "reference": 111,
+    "sea": true,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 185
+  },
+  {
+    "id": "fish_bo_he_xuan_cai_deng_yu",
+    "reference": 62,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 45
+  },
+  {
+    "id": "fish_hu_he_tun",
+    "reference": 119,
+    "sea": true,
+    "quality": 3,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 33
+  },
+  {
+    "id": "fish_hong_cai_ying_zui_yu",
+    "reference": 105,
+    "sea": true,
+    "quality": 4,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 168
+  },
+  {
+    "id": "fish_hong_zun",
+    "reference": 3,
+    "sea": false,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 38
+  },
+  {
+    "id": "fish_she_zi_yu",
+    "reference": 35,
+    "sea": false,
+    "quality": 1,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 16
+  },
+  {
+    "id": "fish_jiao_ban_ji_tun",
+    "reference": 128,
+    "sea": true,
+    "quality": 1,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 16
+  },
+  {
+    "id": "fish_jiao_ta",
+    "reference": 117,
+    "sea": true,
+    "quality": 3,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 33
+  },
+  {
+    "id": "fish_bao_wen_hong",
+    "reference": 97,
+    "sea": true,
+    "quality": 4,
+    "minSize": 7500,
+    "maxSize": 15000,
+    "price": 122
+  },
+  {
+    "id": "fish_bao_ta",
+    "reference": 134,
+    "sea": true,
+    "quality": 3,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 41
+  },
+  {
+    "id": "fish_fei_shi_she_ta",
+    "reference": 39,
+    "sea": false,
+    "quality": 4,
+    "minSize": 1600,
+    "maxSize": 3200,
+    "price": 146
+  },
+  {
+    "id": "fish_chi_hong",
+    "reference": 124,
+    "sea": true,
+    "quality": 3,
+    "minSize": 6000,
+    "maxSize": 9500,
+    "price": 36
+  },
+  {
+    "id": "fish_zhe_mu_yu",
+    "reference": 108,
+    "sea": true,
+    "quality": 1,
+    "minSize": 1200,
+    "maxSize": 2400,
+    "price": 16
+  },
+  {
+    "id": "fish_jin_qiu_tun",
+    "reference": 5,
+    "sea": false,
+    "quality": 3,
+    "minSize": 600,
+    "maxSize": 1000,
+    "price": 37
+  },
+  {
+    "id": "fish_jin_chi_que_diao",
+    "reference": 74,
+    "sea": true,
+    "quality": 1,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 16
+  },
+  {
+    "id": "fish_jin_zun",
+    "reference": 17,
+    "sea": false,
+    "quality": 4,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 180
+  },
+  {
+    "id": "fish_yin_yu",
+    "reference": 54,
+    "sea": false,
+    "quality": 1,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 16
+  },
+  {
+    "id": "fish_yin_chang",
+    "reference": 76,
+    "sea": true,
+    "quality": 1,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 16
+  },
+  {
+    "id": "fish_yin_long_yu",
+    "reference": 68,
+    "sea": false,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 152
+  },
+  {
+    "id": "fish_shan_guang_yin_ban",
+    "reference": 59,
+    "sea": false,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 36
+  },
+  {
+    "id": "fish_yin_ying_dun_lu",
+    "reference": 14,
+    "sea": false,
+    "quality": 3,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 39
+  },
+  {
+    "id": "fish_xue_li_qi_jiang",
+    "reference": 64,
+    "sea": false,
+    "quality": 3,
+    "minSize": 400,
+    "maxSize": 800,
+    "price": 35
+  },
+  {
+    "id": "fish_qing_dian_ying_zui_yu",
+    "reference": 94,
+    "sea": true,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 37
+  },
+  {
+    "id": "fish_qing_zhu_yu",
+    "reference": 22,
+    "sea": false,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 41
+  },
+  {
+    "id": "fish_qing_yi_yu",
+    "reference": 75,
+    "sea": true,
+    "quality": 4,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 197
+  },
+  {
+    "id": "fish_qing_yu",
+    "reference": 12,
+    "sea": false,
+    "quality": 1,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 16
+  },
+  {
+    "id": "fish_qing_jiang",
+    "reference": 13,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 38
+  },
+  {
+    "id": "fish_ge_shen",
+    "reference": 100,
+    "sea": true,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 38
+  },
+  {
+    "id": "fish_bian_wei_hong",
+    "reference": 106,
+    "sea": true,
+    "quality": 4,
+    "minSize": 7500,
+    "maxSize": 15000,
+    "price": 180
+  },
+  {
+    "id": "fish_shi_wen_yu",
+    "reference": 6,
+    "sea": false,
+    "quality": 1,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 15
+  },
+  {
+    "id": "fish_xiang_ni_hua_yi",
+    "reference": 112,
+    "sea": true,
+    "quality": 4,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 180
+  },
+  {
+    "id": "fish_xiang_yu",
+    "reference": 24,
+    "sea": false,
+    "quality": 1,
+    "minSize": 1200,
+    "maxSize": 2400,
+    "price": 16
+  },
+  {
+    "id": "fish_ma_kou_yu",
+    "reference": 37,
+    "sea": false,
+    "quality": 1,
+    "minSize": 1200,
+    "maxSize": 2400,
+    "price": 16
+  },
+  {
+    "id": "fish_gui_yu",
+    "reference": 92,
+    "sea": true,
+    "quality": 1,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 14
+  },
+  {
+    "id": "fish_ji_yu",
+    "reference": 56,
+    "sea": false,
+    "quality": 1,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 17
+  },
+  {
+    "id": "fish_ti_yu",
+    "reference": 99,
+    "sea": true,
+    "quality": 1,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 16
+  },
+  {
+    "id": "fish_e_que_shan",
+    "reference": 57,
+    "sea": false,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 152
+  },
+  {
+    "id": "fish_huang_yu",
+    "reference": 50,
+    "sea": false,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 197
+  },
+  {
+    "id": "fish_xue_yu",
+    "reference": 118,
+    "sea": true,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 43
+  },
+  {
+    "id": "fish_lu_ban_qian_huang_jin_li",
+    "reference": 36,
+    "sea": false,
+    "quality": 3,
+    "minSize": 3600,
+    "maxSize": 7200,
+    "price": 34
+  },
+  {
+    "id": "fish_huang_jiao_li",
+    "reference": 123,
+    "sea": true,
+    "quality": 1,
+    "minSize": 800,
+    "maxSize": 1600,
+    "price": 15
+  },
+  {
+    "id": "fish_huang_shen_hai_zhu_yu",
+    "reference": 88,
+    "sea": true,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 38
+  },
+  {
+    "id": "fish_huang_jin_tu_e_long_tou_yu",
+    "reference": 139,
+    "sea": true,
+    "quality": 4,
+    "minSize": 0,
+    "maxSize": 0,
+    "price": 0
+  },
+  {
+    "id": "fish_huang_jin_die_yu",
+    "reference": 101,
+    "sea": true,
+    "quality": 4,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 156
+  },
+  {
+    "id": "fish_huang_jin_jiang",
+    "reference": 21,
+    "sea": false,
+    "quality": 3,
+    "minSize": 150,
+    "maxSize": 250,
+    "price": 39
+  },
+  {
+    "id": "fish_huang_qi_jin_qiang_yu",
+    "reference": 104,
+    "sea": true,
+    "quality": 4,
+    "minSize": 6000,
+    "maxSize": 12000,
+    "price": 180
+  },
+  {
+    "id": "fish_hei_dai_ruan_ji_yu",
+    "reference": 80,
+    "sea": true,
+    "quality": 3,
+    "minSize": 2000,
+    "maxSize": 4000,
+    "price": 31
+  },
+  {
+    "id": "fish_hei_ban_tiao_wei_hong",
+    "reference": 136,
+    "sea": true,
+    "quality": 4,
+    "minSize": 7500,
+    "maxSize": 15000,
+    "price": 190
+  },
+  {
+    "id": "fish_hei_ban_gou_yu",
+    "reference": 71,
+    "sea": false,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 191
+  },
+  {
+    "id": "fish_hei_zhen_zhu_jiang",
+    "reference": 29,
+    "sea": false,
+    "quality": 3,
+    "minSize": 300,
+    "maxSize": 500,
+    "price": 33
+  },
+  {
+    "id": "fish_hei_yu",
+    "reference": 67,
+    "sea": false,
+    "quality": 3,
+    "minSize": 3000,
+    "maxSize": 6000,
+    "price": 40
+  },
+  {
+    "id": "fish_hei_wei",
+    "reference": 138,
+    "sea": true,
+    "quality": 4,
+    "minSize": 10000,
+    "maxSize": 19000,
+    "price": 220
+  }
+]

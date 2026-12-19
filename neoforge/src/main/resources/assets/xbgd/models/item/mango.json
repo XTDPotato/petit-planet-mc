@@ -1,18 +1,1 @@
-{
-  "loader": "neoforge:separate_transforms",
-  "gui_light": "front",
-  "textures": {
-    "particle": "xbgd:item/mango_icon"
-  },
-  "base": {
-    "parent": "xbgd:item/mango_held"
-  },
-  "perspectives": {
-    "gui": {
-      "parent": "minecraft:item/generated",
-      "textures": {
-        "layer0": "xbgd:item/mango_icon"
-      }
-    }
-  }
-}
+{"loader":"neoforge:separate_transforms","gui_light":"front","textures":{"particle":"xbgd:item/mango_icon"},"base":{"elements":[{"name":"mango_low","from":[5.5,2.0,5.5],"to":[10.5,4.0,10.5],"faces":{"south":{"texture":"#main","uv":[0.0,0.0,1.25,0.5]},"north":{"texture":"#main","uv":[1.5,0.0,2.75,0.5]},"west":{"texture":"#main","uv":[3.0,0.0,4.25,0.5]},"east":{"texture":"#main","uv":[4.5,0.0,5.75,0.5]},"up":{"texture":"#main","uv":[6.0,0.0,7.25,1.25]},"down":{"texture":"#main","uv":[7.5,0.0,8.75,1.25]}}},{"name":"mango_mid","from":[5,4.0,5],"to":[11,9.0,11],"faces":{"south":{"texture":"#main","uv":[9.0,0.0,10.5,1.25]},"north":{"texture":"#main","uv":[10.75,0.0,12.25,1.25]},"west":{"texture":"#main","uv":[12.5,0.0,14.0,1.25]},"east":{"texture":"#main","uv":[12.5,0.0,14.0,1.25]},"up":{"texture":"#main","uv":[14.25,0.0,15.75,1.5]},"down":{"texture":"#main","uv":[0.0,1.75,1.5,3.25]}}},{"name":"mango_top","from":[5.5,9.0,5.5],"to":[10.5,11.0,10.5],"faces":{"south":{"texture":"#main","uv":[1.75,1.75,3.0,2.25]},"north":{"texture":"#main","uv":[3.25,1.75,4.5,2.25]},"west":{"texture":"#main","uv":[4.75,1.75,6.0,2.25]},"east":{"texture":"#main","uv":[6.25,1.75,7.5,2.25]},"up":{"texture":"#main","uv":[7.75,1.75,9.0,3.0]},"down":{"texture":"#main","uv":[9.25,1.75,10.5,3.0]}}},{"name":"stem","from":[7.5,11.0,7.5],"to":[8.5,12.0,8.5],"faces":{"south":{"texture":"#main","uv":[10.75,1.75,11.0,2.0]},"north":{"texture":"#main","uv":[11.25,1.75,11.5,2.0]},"west":{"texture":"#main","uv":[11.75,1.75,12.0,2.0]},"east":{"texture":"#main","uv":[12.25,1.75,12.5,2.0]},"up":{"texture":"#main","uv":[12.75,1.75,13.0,2.0]},"down":{"texture":"#main","uv":[13.25,1.75,13.5,2.0]}}},{"name":"leaf_1","from":[8,10.0,8],"to":[11,12.0,8],"faces":{"south":{"texture":"#main","uv":[13.75,1.75,14.5,2.25]},"north":{"texture":"#main","uv":[14.5,1.75,13.75,2.25]}},"rotation":{"angle":22.5,"axis":"y","origin":[8,11.0,8]}}],"textures":{"main":"xbgd:item/mango_model","particle":"#main"}},"perspectives":{"gui":{"parent":"minecraft:item/generated","textures":{"layer0":"xbgd:item/mango_icon"}}}}

@@ -33,6 +33,7 @@ final class ToolWheelScreen extends Screen {
     private float closingAlpha;
     private int hover = -1;
     private int pressed = -1;
+    private int dragSource = -1;
     private long pressedAt;
     private boolean dragging;
     private boolean clickMode;
@@ -118,7 +119,7 @@ final class ToolWheelScreen extends Screen {
         return MealArt.smooth((now - opened - BUTTON_DELAY_MS - phase(slot) * STAGGER_MS) / 130f);
     }
 
-    ToolWheel.Tool tool(int slot) { return order[slot]; }
+    ToolWheel.Tool tool(int slot) { return order[slot].visible(minecraft.player); }
     int hoveredSlot() { return hover; }
     boolean isClosing() { return closed >= 0; }
 
@@ -140,6 +141,7 @@ final class ToolWheelScreen extends Screen {
         }
         closed = now;
         pressed = -1;
+        dragSource = -1;
         dragging = false;
     }
 
@@ -157,7 +159,7 @@ final class ToolWheelScreen extends Screen {
                 updateHover(now);
             } else {
                 int target = slotAt(cursorX, cursorY);
-                if (!dragged && pressed < 0 && target >= 0) ToolWheel.equip(order[target]);
+                if (!dragged && pressed < 0 && target >= 0) ToolWheel.equip(tool(target));
                 close();
             }
         }
@@ -165,8 +167,7 @@ final class ToolWheelScreen extends Screen {
     }
 
     private void updateHover(long now) {
-        if (clickMode) hover = buttonAt(cursorX, cursorY, now);
-        else hover = now - opened >= TAB_HOLD_MS ? slotAt(cursorX, cursorY) : -1;
+        hover = clickMode || now - opened >= TAB_HOLD_MS ? slotAt(cursorX, cursorY) : -1;
     }
 
     @Override public void mouseMoved(double x, double y) {
@@ -183,7 +184,8 @@ final class ToolWheelScreen extends Screen {
         if (button == 0 && closed < 0) {
             mouseMoved(x, y);
             pressedAt = Util.getMillis();
-            pressed = buttonAt(x, y, pressedAt);
+            pressed = slotAt(x, y);
+            dragSource = buttonAt(x, y, pressedAt);
             dragging = false;
         }
         return true;
@@ -191,7 +193,7 @@ final class ToolWheelScreen extends Screen {
 
     @Override public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         mouseMoved(x, y);
-        if (closed < 0 && button == 0 && pressed >= 0 && Util.getMillis() - pressedAt >= DRAG_HOLD_MS) {
+        if (closed < 0 && button == 0 && dragSource >= 0 && Util.getMillis() - pressedAt >= DRAG_HOLD_MS) {
             dragging = true;
             dragged = true;
         }
@@ -203,19 +205,21 @@ final class ToolWheelScreen extends Screen {
         mouseMoved(x, y);
         long now = Util.getMillis();
         int target = buttonAt(x, y, now);
-        if (pressed >= 0 && (dragging || now - pressedAt >= DRAG_HOLD_MS)) {
-            if (target >= 0 && target != pressed) {
-                var from = order[pressed];
+        if (dragSource >= 0 && (dragging || now - pressedAt >= DRAG_HOLD_MS)) {
+            if (target >= 0 && target != dragSource) {
+                var from = order[dragSource];
                 var to = order[target];
                 order[target] = from;
-                order[pressed] = to;
+                order[dragSource] = to;
                 ToolWheel.saveOrder(order);
             }
             dragged = true;
-        } else if (clickMode && pressed >= 0 && target == pressed && ToolWheel.equip(order[target])) {
+        } else if ((clickMode || now - opened >= TAB_HOLD_MS) && pressed >= 0
+                && slotAt(x, y) == pressed && ToolWheel.equip(tool(pressed))) {
             close();
         }
         pressed = -1;
+        dragSource = -1;
         dragging = false;
         return true;
     }
@@ -228,7 +232,7 @@ final class ToolWheelScreen extends Screen {
         lastFrame = now;
         if (closed < 0) {
             updateHover(now);
-            if (pressed >= 0 && now - pressedAt >= DRAG_HOLD_MS) {
+            if (dragSource >= 0 && now - pressedAt >= DRAG_HOLD_MS) {
                 dragging = true;
                 dragged = true;
             }
@@ -262,7 +266,7 @@ final class ToolWheelScreen extends Screen {
             Spring position = positions[tool.ordinal()];
             double destination = position.value + Math.IEEEremainder(index - position.value, SLOTS);
             position.step(destination, dt);
-            boolean dragOrigin = dragging && index == pressed;
+            boolean dragOrigin = dragging && index == dragSource;
             float emphasis = dragOrigin ? 0 : (float) hoverMotion[index].value;
             float size = scale(index, now);
             float buttonAlpha = buttonOpacity(index, now);
@@ -272,9 +276,9 @@ final class ToolWheelScreen extends Screen {
                         buttonAlpha * (dragOrigin ? 0.30f : 1), emphasis, index == hover && closed < 0 && !dragging);
             }
         }
-        if (dragging && pressed >= 0) {
+        if (dragging && dragSource >= 0) {
             drawSlot(gui, cursorX - width / 2.0, cursorY - height / 2.0,
-                    r, order[pressed], pressed, 1, buttonOpacity(pressed, now), 1, false);
+                    r, order[dragSource], dragSource, 1, buttonOpacity(dragSource, now), 1, false);
         }
         pose.popPose();
     }
@@ -282,10 +286,12 @@ final class ToolWheelScreen extends Screen {
     private void drawSlot(GuiGraphics gui, double x, double y, int r, ToolWheel.Tool tool,
                           int index, float size, float alpha, float emphasis, boolean label) {
         var player = minecraft.player;
-        int itemSlot = tool.find(player);
+        tool = tool.visible(player);
+        int itemSlot = tool == ToolWheel.Tool.EMPTY ? -1 : tool.find(player);
         boolean displaying = ClientShowcase.visible(player);
-        boolean available = itemSlot != -1 || (tool.action() == ToolWheel.Tool.HAND && (ClientTongs.equipped(player) || displaying));
-        boolean selected = !displaying && tool == ToolWheel.held(player);
+        boolean selected = (!displaying || ClientShowcase.holdingRod(player) || ClientShowcase.holdingNet(player)
+                || ClientShowcase.holdingShovel(player) || ClientShowcase.holdingPick(player))
+                && tool == ToolWheel.held(player);
         var stored = itemSlot < -1 ? MealNetwork.clientBackpack.get(itemSlot) : null;
         var stack = stored != null ? stored.stack() : itemSlot >= 0 ? player.getInventory().getItem(itemSlot) : ItemStack.EMPTY;
         var pose = gui.pose();
@@ -297,8 +303,8 @@ final class ToolWheelScreen extends Screen {
         MealArt.disc(gui, 0, 0, r, ToolWheel.color(mix(ToolWheel.RIM, 0xFFF9E061, emphasis), alpha));
         MealArt.disc(gui, 0, 0, r - Math.max(1, r / 11), ToolWheel.color(fill, alpha));
         int iconSize = Math.round(r * 1.45f);
-        gui.setColor(1, 1, 1, alpha * (available ? 1 : 0.43f));
-        MealArt.icon(gui, "wheel/" + tool.icon(), -iconSize / 2, -iconSize / 2, iconSize);
+        gui.setColor(1, 1, 1, alpha);
+        tool.drawWheelIcon(gui, -iconSize / 2, -iconSize / 2, iconSize);
         gui.setColor(1, 1, 1, 1);
         if (selected) {
             int bx = (int) Math.round(-Math.cos(angle(index)) * (r - 1));
@@ -306,9 +312,12 @@ final class ToolWheelScreen extends Screen {
             int badge = Math.max(4, r / 4);
             MealArt.disc(gui, bx, by, badge + 1, ToolWheel.color(0xFFB9923E, alpha));
             MealArt.disc(gui, bx, by, badge, ToolWheel.color(ToolWheel.YELLOW, alpha));
-            gui.setColor(1, 1, 1, alpha);
-            MealArt.icon(gui, "check", bx - badge, by - badge, badge * 2);
-            gui.setColor(1, 1, 1, 1);
+            int ink = ToolWheel.color(0xFF594429, alpha);
+            int arm = Math.max(2, badge / 2);
+            for (int dx = -arm; dx <= arm; dx++) {
+                int dy = arm / 2 - Math.abs(dx + 1);
+                gui.fill(bx + dx, by + dy, bx + dx + 1, by + dy + 2, ink);
+            }
         }
         if (label && emphasis > 0.04f) {
             Component name = tool.label(stack);

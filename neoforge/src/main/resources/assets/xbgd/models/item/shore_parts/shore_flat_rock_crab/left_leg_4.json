@@ -1,0 +1,164 @@
+{
+  "textures": {
+    "skin": "xbgd:item/shore_flat_rock_crab_model",
+    "particle": "#skin"
+  },
+  "elements": [
+    {
+      "name": "left_leg_4",
+      "from": [
+        2.565,
+        8.44,
+        10.085
+      ],
+      "to": [
+        5.115,
+        9.3,
+        10.815
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            4.0,
+            5.5,
+            4.5
+          ]
+        },
+        "south": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            4.0,
+            5.5,
+            4.5
+          ]
+        },
+        "east": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            8.0,
+            4.5,
+            8.5
+          ]
+        },
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            8.0,
+            4.5,
+            8.5
+          ]
+        },
+        "up": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            0.0,
+            5.5,
+            0.5
+          ]
+        },
+        "down": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            12.0,
+            5.5,
+            12.5
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          3.84,
+          8.87,
+          10.45
+        ]
+      }
+    },
+    {
+      "name": "left_leg_4_tip",
+      "from": [
+        2.15,
+        8.0,
+        10.4
+      ],
+      "to": [
+        3.45,
+        8.9,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "uv": [
+            8.0,
+            4.0,
+            8.5,
+            4.5
+          ]
+        },
+        "south": {
+          "texture": "#skin",
+          "uv": [
+            8.0,
+            4.0,
+            8.5,
+            4.5
+          ]
+        },
+        "east": {
+          "texture": "#skin",
+          "uv": [
+            8.0,
+            8.0,
+            8.5,
+            8.5
+          ]
+        },
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            8.0,
+            8.0,
+            8.5,
+            8.5
+          ]
+        },
+        "up": {
+          "texture": "#skin",
+          "uv": [
+            8.0,
+            0.0,
+            8.5,
+            0.5
+          ]
+        },
+        "down": {
+          "texture": "#skin",
+          "uv": [
+            8.0,
+            12.0,
+            8.5,
+            12.5
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": -22.5,
+        "origin": [
+          2.8,
+          8.45,
+          10.7
+        ]
+      }
+    }
+  ]
+}

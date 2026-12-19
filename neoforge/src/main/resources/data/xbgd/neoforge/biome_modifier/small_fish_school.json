@@ -1,0 +1,5 @@
+{"type":"neoforge:add_spawns","biomes":"#xbgd:fish/saltwater","spawners":[
+  {"type":"xbgd:small_fish_school","weight":5,"minCount":1,"maxCount":1},
+  {"type":"xbgd:medium_fish","weight":5,"minCount":1,"maxCount":1},
+  {"type":"xbgd:large_fish","weight":2,"minCount":1,"maxCount":1}
+]}

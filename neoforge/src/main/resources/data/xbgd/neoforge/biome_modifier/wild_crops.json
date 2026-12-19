@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xbgd:wild_crop_biomes",
+  "features": "xbgd:wild_crops",
+  "step": "vegetal_decoration"
+}

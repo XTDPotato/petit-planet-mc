@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "reversed=false,spiral=false": {"model": "xbgd:block/beach_shell_fan"},
+    "reversed=true,spiral=false": {"model": "xbgd:block/beach_shell_fan", "y": 180},
+    "reversed=false,spiral=true": {"model": "xbgd:block/beach_shell_spiral"},
+    "reversed=true,spiral=true": {"model": "xbgd:block/beach_shell_spiral", "y": 180}
+  }
+}

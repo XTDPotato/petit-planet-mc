@@ -17,6 +17,7 @@ final class ClientBackpack {
     private static boolean switching;
 
     static void register() {
+        CreativeCategories.register();
         try {
             var file = file();
             if (Files.exists(file)) enabled = Boolean.parseBoolean(Files.readString(file).strip());
@@ -47,17 +48,23 @@ final class ClientBackpack {
     static void switchTo(boolean backpack) {
         var mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        enabled = backpack;
-        try {
-            Files.createDirectories(file().getParent());
-            Files.writeString(file(), Boolean.toString(enabled));
-        } catch (java.io.IOException ignored) { }
+        preference(backpack);
         switching = true;
         try {
             mc.setScreen(backpack ? new BackpackScreen() : new InventoryScreen(mc.player));
         } finally {
             switching = false;
         }
+    }
+
+    static boolean enabled() { return enabled; }
+
+    static void preference(boolean backpack) {
+        enabled = backpack;
+        try {
+            Files.createDirectories(file().getParent());
+            Files.writeString(file(), Boolean.toString(enabled));
+        } catch (java.io.IOException ignored) { }
     }
 
     static Component tooltip(boolean backpack) {
@@ -82,12 +89,10 @@ final class ClientBackpack {
     }
 
     static int x(AbstractContainerScreen<?> screen) {
-        if (screen instanceof CreativeModeInventoryScreen) return screen.getGuiLeft() + 29;
-        return screen.getGuiLeft() + (screen.getGuiTop() < 19 ? 28 : 2);
+        return 4;
     }
     static int y(AbstractContainerScreen<?> screen) {
-        if (screen instanceof CreativeModeInventoryScreen) return Math.max(0, screen.getGuiTop() - 49);
-        return Math.max(0, screen.getGuiTop() - 19);
+        return 4;
     }
 
     private static boolean hover(AbstractContainerScreen<?> screen, double mx, double my) {

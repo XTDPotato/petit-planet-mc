@@ -1,0 +1,610 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "xbgd:item/aquatic/fish_ma_kou_yu"
+  },
+  "base": {
+    "textures": {
+      "skin": "xbgd:item/aquatic/fish_ma_kou_yu_skin",
+      "particle": "#skin"
+    },
+    "elements": [
+      {
+        "name": "snout",
+        "from": [
+          -2,
+          7,
+          7
+        ],
+        "to": [
+          0,
+          9,
+          9
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              0.0,
+              0.0,
+              0.5,
+              0.5
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              0.5,
+              0.0,
+              0.0,
+              0.5
+            ]
+          },
+          "west": {
+            "texture": "#skin",
+            "uv": [
+              0.75,
+              0.0,
+              1.25,
+              0.5
+            ]
+          },
+          "east": {
+            "texture": "#skin",
+            "uv": [
+              1.5,
+              0.0,
+              2.0,
+              0.5
+            ]
+          },
+          "up": {
+            "texture": "#skin",
+            "uv": [
+              2.25,
+              0.0,
+              2.75,
+              0.5
+            ]
+          },
+          "down": {
+            "texture": "#skin",
+            "uv": [
+              3.0,
+              0.0,
+              3.5,
+              0.5
+            ]
+          }
+        }
+      },
+      {
+        "name": "head",
+        "from": [
+          0,
+          6,
+          6.5
+        ],
+        "to": [
+          3,
+          10,
+          9.5
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              3.75,
+              0.0,
+              4.5,
+              1.0
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              4.5,
+              0.0,
+              3.75,
+              1.0
+            ]
+          },
+          "west": {
+            "texture": "#skin",
+            "uv": [
+              4.75,
+              0.0,
+              5.5,
+              1.0
+            ]
+          },
+          "east": {
+            "texture": "#skin",
+            "uv": [
+              5.75,
+              0.0,
+              6.5,
+              1.0
+            ]
+          },
+          "up": {
+            "texture": "#skin",
+            "uv": [
+              6.75,
+              0.0,
+              7.5,
+              0.75
+            ]
+          },
+          "down": {
+            "texture": "#skin",
+            "uv": [
+              7.75,
+              0.0,
+              8.5,
+              0.75
+            ]
+          }
+        }
+      },
+      {
+        "name": "trunk",
+        "from": [
+          3,
+          6,
+          6.5
+        ],
+        "to": [
+          9,
+          10,
+          9.5
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              8.75,
+              0.0,
+              10.25,
+              1.0
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              10.25,
+              0.0,
+              8.75,
+              1.0
+            ]
+          },
+          "west": {
+            "texture": "#skin",
+            "uv": [
+              10.5,
+              0.0,
+              11.25,
+              1.0
+            ]
+          },
+          "east": {
+            "texture": "#skin",
+            "uv": [
+              11.5,
+              0.0,
+              12.25,
+              1.0
+            ]
+          },
+          "up": {
+            "texture": "#skin",
+            "uv": [
+              12.5,
+              0.0,
+              14.0,
+              0.75
+            ]
+          },
+          "down": {
+            "texture": "#skin",
+            "uv": [
+              14.25,
+              0.0,
+              15.75,
+              0.75
+            ]
+          }
+        }
+      },
+      {
+        "name": "narrowing_flank",
+        "from": [
+          9,
+          6.5,
+          7
+        ],
+        "to": [
+          13,
+          9.5,
+          9
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              0.0,
+              1.25,
+              1.0,
+              2.0
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              1.0,
+              1.25,
+              0.0,
+              2.0
+            ]
+          },
+          "west": {
+            "texture": "#skin",
+            "uv": [
+              1.25,
+              1.25,
+              1.75,
+              2.0
+            ]
+          },
+          "east": {
+            "texture": "#skin",
+            "uv": [
+              2.0,
+              1.25,
+              2.5,
+              2.0
+            ]
+          },
+          "up": {
+            "texture": "#skin",
+            "uv": [
+              2.75,
+              1.25,
+              3.75,
+              1.75
+            ]
+          },
+          "down": {
+            "texture": "#skin",
+            "uv": [
+              4.0,
+              1.25,
+              5.0,
+              1.75
+            ]
+          }
+        }
+      },
+      {
+        "name": "tail_root",
+        "from": [
+          13,
+          7,
+          7
+        ],
+        "to": [
+          15,
+          9,
+          9
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              5.25,
+              1.25,
+              5.75,
+              1.75
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              5.75,
+              1.25,
+              5.25,
+              1.75
+            ]
+          },
+          "west": {
+            "texture": "#skin",
+            "uv": [
+              6.0,
+              1.25,
+              6.5,
+              1.75
+            ]
+          },
+          "east": {
+            "texture": "#skin",
+            "uv": [
+              6.75,
+              1.25,
+              7.25,
+              1.75
+            ]
+          },
+          "up": {
+            "texture": "#skin",
+            "uv": [
+              7.5,
+              1.25,
+              8.0,
+              1.75
+            ]
+          },
+          "down": {
+            "texture": "#skin",
+            "uv": [
+              8.25,
+              1.25,
+              8.75,
+              1.75
+            ]
+          }
+        }
+      },
+      {
+        "name": "dorsal",
+        "from": [
+          5,
+          9.5,
+          8
+        ],
+        "to": [
+          10,
+          12.5,
+          8
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              9.0,
+              1.25,
+              10.25,
+              2.0
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              10.25,
+              1.25,
+              9.0,
+              2.0
+            ]
+          }
+        }
+      },
+      {
+        "name": "tail_fan",
+        "from": [
+          14,
+          5,
+          8
+        ],
+        "to": [
+          20,
+          11,
+          8
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              10.5,
+              1.25,
+              12.0,
+              2.75
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              12.0,
+              1.25,
+              10.5,
+              2.75
+            ]
+          }
+        }
+      },
+      {
+        "name": "pectoral_near",
+        "from": [
+          4,
+          5.5,
+          9.5
+        ],
+        "to": [
+          7,
+          7.5,
+          9.5
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              12.25,
+              1.25,
+              13.0,
+              1.75
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              13.0,
+              1.25,
+              12.25,
+              1.75
+            ]
+          }
+        },
+        "rotation": {
+          "angle": -22.5,
+          "axis": "y",
+          "origin": [
+            4,
+            6.5,
+            9.5
+          ]
+        }
+      },
+      {
+        "name": "pectoral_far",
+        "from": [
+          4,
+          5.5,
+          6.5
+        ],
+        "to": [
+          7,
+          7.5,
+          6.5
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              12.25,
+              1.25,
+              13.0,
+              1.75
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              13.0,
+              1.25,
+              12.25,
+              1.75
+            ]
+          }
+        },
+        "rotation": {
+          "angle": 22.5,
+          "axis": "y",
+          "origin": [
+            4,
+            6.5,
+            6.5
+          ]
+        }
+      },
+      {
+        "name": "anal",
+        "from": [
+          9,
+          4.5,
+          8
+        ],
+        "to": [
+          13,
+          6.5,
+          8
+        ],
+        "faces": {
+          "south": {
+            "texture": "#skin",
+            "uv": [
+              13.25,
+              1.25,
+              14.25,
+              1.75
+            ]
+          },
+          "north": {
+            "texture": "#skin",
+            "uv": [
+              14.25,
+              1.25,
+              13.25,
+              1.75
+            ]
+          }
+        }
+      }
+    ],
+    "display": {
+      "fixed": {
+        "rotation": [
+          0,
+          22,
+          0
+        ],
+        "scale": [
+          0.53,
+          0.53,
+          0.53
+        ]
+      },
+      "ground": {
+        "scale": [
+          0.48,
+          0.48,
+          0.48
+        ]
+      },
+      "thirdperson_righthand": {
+        "scale": [
+          0.73,
+          0.73,
+          0.73
+        ]
+      },
+      "thirdperson_lefthand": {
+        "scale": [
+          0.73,
+          0.73,
+          0.73
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          -19,
+          0
+        ],
+        "scale": [
+          0.58,
+          0.58,
+          0.58
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          0,
+          19,
+          0
+        ],
+        "scale": [
+          0.58,
+          0.58,
+          0.58
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "xbgd:item/aquatic/fish_ma_kou_yu"
+      }
+    }
+  }
+}

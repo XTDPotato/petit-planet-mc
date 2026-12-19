@@ -1,0 +1,148 @@
+{
+  "variants": {
+    "facing=south,part=0": {
+      "model": "xbgd:block/crop_market_left",
+      "y": 0
+    },
+    "facing=west,part=0": {
+      "model": "xbgd:block/crop_market_left",
+      "y": 90
+    },
+    "facing=north,part=0": {
+      "model": "xbgd:block/crop_market_left",
+      "y": 180
+    },
+    "facing=east,part=0": {
+      "model": "xbgd:block/crop_market_left",
+      "y": 270
+    },
+    "facing=south,part=1": {
+      "model": "xbgd:block/crop_market_center",
+      "y": 0
+    },
+    "facing=west,part=1": {
+      "model": "xbgd:block/crop_market_center",
+      "y": 90
+    },
+    "facing=north,part=1": {
+      "model": "xbgd:block/crop_market_center",
+      "y": 180
+    },
+    "facing=east,part=1": {
+      "model": "xbgd:block/crop_market_center",
+      "y": 270
+    },
+    "facing=south,part=2": {
+      "model": "xbgd:block/crop_market_right",
+      "y": 0
+    },
+    "facing=west,part=2": {
+      "model": "xbgd:block/crop_market_right",
+      "y": 90
+    },
+    "facing=north,part=2": {
+      "model": "xbgd:block/crop_market_right",
+      "y": 180
+    },
+    "facing=east,part=2": {
+      "model": "xbgd:block/crop_market_right",
+      "y": 270
+    },
+    "facing=south,part=3": {
+      "model": "xbgd:block/crop_market_left_board",
+      "y": 0
+    },
+    "facing=west,part=3": {
+      "model": "xbgd:block/crop_market_left_board",
+      "y": 90
+    },
+    "facing=north,part=3": {
+      "model": "xbgd:block/crop_market_left_board",
+      "y": 180
+    },
+    "facing=east,part=3": {
+      "model": "xbgd:block/crop_market_left_board",
+      "y": 270
+    },
+    "facing=south,part=4": {
+      "model": "xbgd:block/crop_market_center_board",
+      "y": 0
+    },
+    "facing=west,part=4": {
+      "model": "xbgd:block/crop_market_center_board",
+      "y": 90
+    },
+    "facing=north,part=4": {
+      "model": "xbgd:block/crop_market_center_board",
+      "y": 180
+    },
+    "facing=east,part=4": {
+      "model": "xbgd:block/crop_market_center_board",
+      "y": 270
+    },
+    "facing=south,part=5": {
+      "model": "xbgd:block/crop_market_right_board",
+      "y": 0
+    },
+    "facing=west,part=5": {
+      "model": "xbgd:block/crop_market_right_board",
+      "y": 90
+    },
+    "facing=north,part=5": {
+      "model": "xbgd:block/crop_market_right_board",
+      "y": 180
+    },
+    "facing=east,part=5": {
+      "model": "xbgd:block/crop_market_right_board",
+      "y": 270
+    },
+    "facing=south,part=6": {
+      "model": "xbgd:block/crop_market_left_canopy",
+      "y": 0
+    },
+    "facing=west,part=6": {
+      "model": "xbgd:block/crop_market_left_canopy",
+      "y": 90
+    },
+    "facing=north,part=6": {
+      "model": "xbgd:block/crop_market_left_canopy",
+      "y": 180
+    },
+    "facing=east,part=6": {
+      "model": "xbgd:block/crop_market_left_canopy",
+      "y": 270
+    },
+    "facing=south,part=7": {
+      "model": "xbgd:block/crop_market_center_canopy",
+      "y": 0
+    },
+    "facing=west,part=7": {
+      "model": "xbgd:block/crop_market_center_canopy",
+      "y": 90
+    },
+    "facing=north,part=7": {
+      "model": "xbgd:block/crop_market_center_canopy",
+      "y": 180
+    },
+    "facing=east,part=7": {
+      "model": "xbgd:block/crop_market_center_canopy",
+      "y": 270
+    },
+    "facing=south,part=8": {
+      "model": "xbgd:block/crop_market_right_canopy",
+      "y": 0
+    },
+    "facing=west,part=8": {
+      "model": "xbgd:block/crop_market_right_canopy",
+      "y": 90
+    },
+    "facing=north,part=8": {
+      "model": "xbgd:block/crop_market_right_canopy",
+      "y": 180
+    },
+    "facing=east,part=8": {
+      "model": "xbgd:block/crop_market_right_canopy",
+      "y": 270
+    }
+  }
+}

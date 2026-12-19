@@ -37,29 +37,58 @@ final class ToolWheel {
     private static Tool[] order;
 
     enum Tool {
-        FISHING, AXE, TONGS, NET, WATER, SHOVEL, ROLLER, EMPTY, HAND;
+        FISHING("fishing_rod"), AXE("planet_pick"), TONGS("sea_tongs"), NET("insect_net"),
+        WATER, SHOVEL("planet_shovel"), ROLLER, EMPTY, HAND;
 
-        Tool action() { return this == EMPTY ? HAND : this; }
+        private final String itemIcon;
+
+        Tool() { this(null); }
+
+        Tool(String itemIcon) { this.itemIcon = itemIcon; }
+
+        Tool visible(LocalPlayer player) {
+            return this == HAND || this == EMPTY || find(player) != -1 ? this : EMPTY;
+        }
 
         String icon() { return name().toLowerCase(Locale.ROOT); }
 
+        void drawWheelIcon(GuiGraphics gui, int x, int y, int size) {
+            MealArt.icon(gui, "wheel/" + icon(), x, y, size);
+        }
+
+        void drawHudIcon(GuiGraphics gui, int x, int y, int size) {
+            if (itemIcon != null && MealArt.drawItemIcon(gui, itemIcon, x, y, size)) return;
+            if (this == WATER || this == ROLLER) {
+                MealArt.icon(gui, "tool_hud/" + icon(), x, y, size);
+            } else {
+                drawWheelIcon(gui, x, y, size);
+            }
+        }
+
         Component label(ItemStack stack) {
-            return stack.isEmpty() ? Component.translatable("wheel.xbgd." + icon()) : stack.getHoverName();
+            return this == WATER || stack.isEmpty() ? Component.translatable("wheel.xbgd." + icon()) : stack.getHoverName();
         }
 
         boolean matches(ItemStack stack) {
             if (stack.isEmpty()) return this == HAND;
             return switch (this) {
-                case FISHING -> stack.getItem() instanceof FishingRodItem;
-                case AXE -> stack.getItem() instanceof AxeItem;
+                case FISHING -> stack.is(Xbgd.ROD.get());
+                case AXE -> stack.is(Xbgd.PICK.get()) || stack.getItem() instanceof AxeItem;
                 case TONGS -> stack.is(Xbgd.TONGS.get());
-                case SHOVEL -> stack.getItem() instanceof ShovelItem;
+                case NET -> stack.is(Xbgd.NET.get());
+                case SHOVEL -> stack.is(Xbgd.SHOVEL.get()) || stack.getItem() instanceof ShovelItem;
                 default -> false;
             };
         }
 
         int find(LocalPlayer player) {
-            if (this == EMPTY) return HAND.find(player);
+            if (this == EMPTY) return -1;
+            // Watering uses the precision shovel, never a vanilla shovel or the consumable water bucket.
+            if (this == WATER) {
+                for (var entry : MealNetwork.clientBackpack.entries())
+                    if (entry.stack().is(Xbgd.SHOVEL.get())) return entry.slot();
+                return player.getInventory().findSlotMatchingItem(Xbgd.SHOVEL.get().getDefaultInstance());
+            }
             if (this == TONGS) {
                 if (ClientTongs.equipped(player)) return ClientTongs.equippedSlot(player);
                 for (var entry : MealNetwork.clientBackpack.entries()) {
@@ -68,6 +97,10 @@ final class ToolWheel {
                 return -1;
             }
             var inventory = player.getInventory();
+            if (this == FISHING || this == NET || this == SHOVEL || this == AXE) {
+                for (var entry : MealNetwork.clientBackpack.entries())
+                    if (matches(entry.stack())) return entry.slot();
+            }
             if (matches(player.getMainHandItem())) return inventory.selected;
             for (int slot = 0; slot < 36; slot++) {
                 if (matches(inventory.getItem(slot))) return slot;
@@ -88,7 +121,8 @@ final class ToolWheel {
         var mc = Minecraft.getInstance();
         if (event.getAction() != GLFW.GLFW_PRESS || !KEY.matches(event.getKey(), event.getScanCode())
                 || mc.screen != null || mc.player == null || mc.player.isSpectator()
-                || !mc.player.isAlive() || ClientTongs.movementLocked(mc.player)) return;
+                || !mc.player.isAlive() || ClientCatchInspection.active() || ClientTongs.movementLocked(mc.player)
+                || ClientShovel.active(mc.player) || ClientPick.active(mc.player)) return;
         KEY.setDown(false);
         while (KEY.consumeClick()) {}
         if (mc.options.keyPlayerList.getKey().equals(KEY.getKey())) mc.options.keyPlayerList.setDown(false);
@@ -124,30 +158,30 @@ final class ToolWheel {
     static boolean equip(Tool tool) {
         var mc = Minecraft.getInstance();
         var player = mc.player;
-        if (player == null || mc.gameMode == null || ClientTongs.movementLocked(player)) return false;
-        tool = tool.action();
-        boolean stowed = false;
-        if (tool == Tool.HAND && ClientShowcase.visible(player)) {
-            MealNetwork.send(MealNetwork.Action.STOW_SHOWCASE, 0);
-            stowed = true;
-        }
-        int slot = tool.find(player);
-        if (tool == Tool.TONGS && slot < -1) {
-            if (!ClientTongs.equipped(player)) MealNetwork.send(MealNetwork.Action.EQUIP_TOOL, slot);
+        if (player == null || mc.gameMode == null || ClientCatchInspection.active() || ClientTongs.movementLocked(player)) return false;
+        if (tool == Tool.EMPTY) return true; // Close the wheel without changing the selection.
+        if (!equipSlot(mc, player, tool, tool.find(player))) return false;
+        ClientPrecisionPlanting.wheelSelection(tool);
+        return true;
+    }
+
+    private static boolean equipSlot(Minecraft mc, LocalPlayer player, Tool tool, int slot) {
+        if (slot < -1) {
+            MealNetwork.send(tool == Tool.TONGS ? MealNetwork.Action.EQUIP_TOOL : MealNetwork.Action.SHOWCASE, slot);
             return true;
         }
-        if (tool == Tool.HAND && ClientTongs.equipped(player)) {
+        if (tool == Tool.HAND) {
             MealNetwork.send(MealNetwork.Action.EQUIP_TOOL, 0);
-            stowed = true;
+            if (slot < 0) return true;
         }
-        if (slot < 0) return stowed;
+        if (slot < 0) return false;
         if (slot < 9) {
             player.getInventory().selected = slot;
         } else if (player.containerMenu == player.inventoryMenu && player.containerMenu.getCarried().isEmpty()) {
             mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, slot,
                     player.getInventory().selected, ClickType.SWAP, player);
         } else return false;
-        if (tool != Tool.HAND && ClientTongs.equipped(player)) MealNetwork.send(MealNetwork.Action.EQUIP_TOOL, 0);
+        if (tool != Tool.HAND) MealNetwork.send(MealNetwork.Action.EQUIP_TOOL, 0);
         return true;
     }
 
@@ -156,7 +190,13 @@ final class ToolWheel {
         return Tool.HAND;
     }
 
-    static Tool held(LocalPlayer player) { return ClientTongs.equipped(player) ? Tool.TONGS : held(player.getMainHandItem()); }
+    static Tool held(LocalPlayer player) {
+        if (ClientPrecisionPlanting.active() && ClientPrecisionPlanting.mode() == ClientPrecisionPlanting.Mode.WATER)
+            return Tool.WATER;
+        var selected = held(ClientShowcase.selectedItem(player));
+        if (selected != Tool.HAND) return selected;
+        return ClientTongs.equipped(player) ? Tool.TONGS : held(player.getMainHandItem());
+    }
 
     static boolean isTool(ItemStack stack) { return held(stack) != Tool.HAND; }
 
@@ -164,19 +204,25 @@ final class ToolWheel {
         return (Math.round(((rgb >>> 24) & 255) * Math.clamp(opacity, 0, 1)) << 24) | (rgb & 0xFFFFFF);
     }
 
+    static int actionX(GuiGraphics gui) {
+        return gui.guiWidth() - 25;
+    }
+
+    static int actionRowY(GuiGraphics gui) {
+        boolean nearHotbar = gui.guiWidth() - 96 <= gui.guiWidth() / 2 + 92;
+        return gui.guiHeight() - (nearHotbar ? 78 : 29);
+    }
+
     private static void hud(GuiGraphics gui) {
+        if(ClientFishing.active())return;
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.isSpectator() || mc.options.hideGui
                 || (mc.screen != null && !(mc.screen instanceof ToolWheelScreen))) return;
-        int x = gui.guiWidth() - 25;
-        int y = gui.guiHeight() - 111;
-        gui.drawManaged(() -> {
-            MealArt.disc(gui, x, y, 20, 0x70776F5B);
-            MealArt.disc(gui, x, y, 18, MealArt.LIGHT);
-            MealArt.disc(gui, x, y, 16, CREAM);
-        });
+        int x = actionX(gui);
+        int y = actionRowY(gui);
+        gui.drawManaged(() -> drawBadge(gui, x, y));
         Tool tool = held(mc.player);
-        if (ClientShowcase.holdingCrop(mc.player)) {
+        if (ClientShowcase.holdingEdible(mc.player)) {
             for (int index = 0; index < 8; index++) {
                 double angle = Math.PI * 2 * index / 8;
                 MealArt.disc(gui, x + (int)Math.round(Math.cos(angle) * 8), y + (int)Math.round(Math.sin(angle) * 8),
@@ -188,21 +234,18 @@ final class ToolWheel {
             drawTabKey(gui, mc, x, y);
             return;
         }
-        if (tool == Tool.TONGS) {
-            gui.blit(Xbgd.id("textures/item/sea_tongs_icon.png"), x - 13, y - 13, 26, 26, 0, 0, 64, 64, 64, 64);
-        } else if (tool != Tool.HAND) {
-            gui.pose().pushPose();
-            gui.pose().translate(x - 12, y - 12, 0);
-            gui.pose().scale(1.5f, 1.5f, 1);
-            gui.renderItem(mc.player.getMainHandItem(), 0, 0);
-            gui.pose().popPose();
-        } else {
-            MealArt.icon(gui, "wheel/hand", x - 12, y - 12, 24);
-        }
+        int size = tool == Tool.HAND ? 24 : 30;
+        tool.drawHudIcon(gui, x - size / 2, y - size / 2, size);
         drawTabKey(gui, mc, x, y);
     }
 
-    private static void drawTabKey(GuiGraphics gui, Minecraft mc, int x, int y) {
+    static void drawBadge(GuiGraphics gui, int x, int y) {
+        MealArt.disc(gui, x, y, 20, 0x70776F5B);
+        MealArt.disc(gui, x, y, 18, MealArt.LIGHT);
+        MealArt.disc(gui, x, y, 16, CREAM);
+    }
+
+    static void drawTabKey(GuiGraphics gui, Minecraft mc, int x, int y) {
         var key = KEY.getTranslatedKeyMessage();
         int width = mc.font.width(key) + 10;
         gui.drawManaged(() -> {

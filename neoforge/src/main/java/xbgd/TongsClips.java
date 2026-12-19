@@ -13,8 +13,9 @@ import java.util.Objects;
 final class TongsClips {
     private static final Map<String, Map<String, float[][]>> CLIPS = load();
 
-    record Catch(float scale, float toHand, float pocketPose) {
-        private static final Catch NONE = new Catch(0, 0, 0);
+    record Catch(float scale, float toHand, float pocketPose, boolean variant, ShoreSpecies species, float ticks,
+                 float airHeight, float airSpin, ShoreInspection inspection) {
+        private static final Catch NONE = new Catch(0, 0, 0, false, null, 0, 0, 0, ShoreInspection.NONE);
     }
 
     record Sample(float[] frame, Catch catchPose) {
@@ -61,12 +62,16 @@ final class TongsClips {
             }
         }
         Catch catchPose = Catch.NONE;
+        if (caught && motion.inspecting() && now >= motion.release() + TongsMotion.LIFT_TICKS)
+            return inspection(profile, motion, now);
         float[] frame = interpolate(CLIPS.get(profile).get(clip), progress);
         if (caught) {
             float toHand = MealArt.smooth((obtainTime - 0.98f) / 0.08f);
             float pocketPose = MealArt.smooth((obtainTime - 1.09f) / 0.13f)
                     * (1 - MealArt.smooth((obtainTime - 1.35f) / 0.13f));
-            float scale = (float) motion.caughtSize() / ShoreCrab.REFERENCE_SIZE;
+            var species = ShoreSpecies.byId(motion.caughtSpecies());
+            float scale = species != null && species.min() == 0 ? 1
+                    : (float) motion.caughtSize() / (species == null ? ShoreCrab.REFERENCE_SIZE : species.referenceSize());
             scale *= 1 - MealArt.smooth((obtainTime - 1.22f) / 0.13f);
             if (pocketPose > 0) {
                 frame = frame.clone();
@@ -74,9 +79,38 @@ final class TongsClips {
                 frame[5] = Mth.lerp(pocketPose, frame[5], first ? 0 : -8);
                 frame[6] = Mth.lerp(pocketPose, frame[6], first ? -4 : 3);
             }
-            catchPose = new Catch(scale, toHand, pocketPose);
+            catchPose = new Catch(scale, toHand, pocketPose, motion.caughtVariant(), species,
+                    (float) (now - motion.release() - TongsMotion.CLOSE_TICKS), 0, 0, ShoreInspection.NONE);
         }
         return new Sample(frame, catchPose);
+    }
+
+    private static Sample inspection(String profile, TongsMotion motion, double now) {
+        var kind = motion.inspection();
+        float elapsed = (float) (now - motion.release() - TongsMotion.LIFT_TICKS);
+        float phase = Math.clamp(elapsed / (kind.dialogAt - TongsMotion.LIFT_TICKS), 0, 1);
+        String clip = kind == ShoreInspection.SHELL ? "animation.shore_inspection.shell" : "animation.shore_inspection.crab";
+        var clips = CLIPS.get(profile);
+        // Start from the ordinary clamp and use the same hand and tool pivots during the close-up.
+        float[] frame = interpolate(clips.get("catch_obtain"), .25f * MealArt.smooth(elapsed / 7f)).clone();
+        for (int axis = 0; axis < 3; axis++) {
+            frame[1 + axis] += CreatureClips.rotation(clip, "right_arm", phase, axis);
+            frame[4 + axis] += CreatureClips.rotation(clip, "left_arm", phase, axis);
+            frame[7 + axis] += CreatureClips.rotation(clip, "tongs", phase, axis);
+        }
+        frame[13] += CreatureClips.rotation(clip, "torso", phase, 0);
+        frame[18] = CreatureClips.rotation(clip, "jaws", phase, 0);
+        float exit = motion.finishAt() == 0 ? 0 : MealArt.smooth((float) (now - motion.finishAt()) / ShoreInspection.EXIT_TICKS);
+        var idle = clips.get("held_idle")[0];
+        for (int i = 1; i < frame.length; i++) frame[i] = Mth.lerp(exit, frame[i], idle[i]);
+        var species = ShoreSpecies.byId(motion.caughtSpecies());
+        float scale = species != null && species.min() == 0 ? 1
+                : (float) motion.caughtSize() / (species == null ? ShoreCrab.REFERENCE_SIZE : species.referenceSize());
+        float presentation = Mth.lerp(MealArt.smooth(elapsed / 12f), 1, kind == ShoreInspection.SHELL ? 1.7f : 1.55f);
+        return new Sample(frame, new Catch(scale * presentation * (1 - exit), 0, 0, motion.caughtVariant(), species,
+                elapsed + TongsMotion.LIFT_TICKS - TongsMotion.CLOSE_TICKS,
+                CreatureClips.position(clip, "specimen", phase, 1) / 16f,
+                CreatureClips.rotation(clip, "specimen", phase, 2), kind));
     }
 
     private static float[] interpolate(float[][] frames, float progress) {

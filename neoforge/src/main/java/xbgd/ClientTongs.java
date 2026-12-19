@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -35,8 +36,8 @@ public final class ClientTongs {
     private static final ModelResourceLocation LEFT_JAW = model("sea_tongs_left_jaw");
     private static final ModelResourceLocation RIGHT_JAW = model("sea_tongs_right_jaw");
     private static final ModelResourceLocation CRAB = model("shore_crab_specimen_held");
+    private static CrabModel catchCrab;
     private static final int DRAW_TICKS = 7;
-    private static final int HOLSTER_TICKS = 5;
     private static final Map<Integer, TongsMotion> motions = new HashMap<>();
     private static final Map<Integer, Integer> equippedSlots = new HashMap<>();
     private static final Map<AbstractClientPlayer, Draw> draws = new HashMap<>();
@@ -47,7 +48,7 @@ public final class ClientTongs {
 
     private record Draw(boolean equipped, float from, long start) {
         float raised(double now) {
-            float progress = (float) (now - start) / (equipped ? DRAW_TICKS : HOLSTER_TICKS);
+            float progress = (float) (now - start) / (equipped ? DRAW_TICKS : BackpackTools.TONGS_HOLSTER_TICKS);
             return Mth.lerp(MealArt.smooth(progress), from, equipped ? 1 : 0);
         }
     }
@@ -75,18 +76,32 @@ public final class ClientTongs {
     }
 
     static void sync(MealNetwork.TongsSnapshot snapshot) {
-        var player = Minecraft.getInstance().player;
+        var mc = Minecraft.getInstance();
+        var player = mc.player;
         if (snapshot.toolSlot() == 0) equippedSlots.remove(snapshot.playerId());
-        else equippedSlots.put(snapshot.playerId(), snapshot.toolSlot());
+        else {
+            if (equippedSlots.put(snapshot.playerId(), snapshot.toolSlot()) == null)
+                ClientShowcase.finishHolster(snapshot.playerId());
+        }
+        if (mc.level != null && mc.level.getEntity(snapshot.playerId()) instanceof AbstractClientPlayer target) {
+            updateDraw(target, snapshot.time());
+        }
         if (snapshot.motion() == null) motions.remove(snapshot.playerId());
         else motions.put(snapshot.playerId(), snapshot.motion());
         if (player == null || player.getId() != snapshot.playerId()) return;
-        if (snapshot.motion() == null) {
+        var confirmed = snapshot.motion();
+        ClientCatchInspection.sync(confirmed);
+        if (confirmed == null || confirmed.inspecting()) {
             predicted = null;
-        } else if (predicted != null && predicted.released() && snapshot.motion().released()) {
+        } else if (predicted != null && predicted.released() && confirmed.released()) {
             // Preserve the locally played windup when the server confirms the catch.
-            predicted = new TongsMotion(predicted.ready(), predicted.release(), snapshot.motion().caughtSize());
+            predicted = new TongsMotion(predicted.ready(), predicted.release(), confirmed.caughtSize(),
+                    confirmed.caughtVariant(), confirmed.caughtSpecies());
         }
+    }
+
+    static void finishHolster(int playerId) {
+        draws.entrySet().removeIf(entry -> entry.getKey().getId() == playerId && !entry.getValue().equipped());
     }
 
     public static boolean equipped(AbstractClientPlayer player) {
@@ -106,27 +121,23 @@ public final class ClientTongs {
     static boolean movementLocked(AbstractClientPlayer player) {
         if (ClientExhaustion.movementLocked(player)) return true;
         TongsMotion motion = motion(player);
-        return motion != null && motion.released() && player.level().getGameTime() < motion.release() + motion.duration();
+        return motion != null && motion.released() && player.level().getGameTime() < motion.endAt();
     }
 
     private static void attack(InputEvent.InteractionKeyMappingTriggered event) {
         var mc = Minecraft.getInstance();
         var player = mc.player;
         if (player == null || ClientParcels.active(player) || ClientShowcase.visible(player)
-                || (!equipped(player) && !movementLocked(player))) return;
+                || (!showsTongs(player) && !movementLocked(player))) return;
         event.setSwingHand(false);
         event.setCanceled(true);
         if (!event.isAttack()) return;
         if (!attackConsumed && equipped(player) && motion(player) == null) {
-            ClientMeals.toolUsed();
-            int strength = MealNetwork.clientState.strength();
-            if (strength < MealState.CATCH_COST) {
-                ClientMeals.showStrengthHint(strength);
-            } else {
+            if (MealNetwork.clientState.canCatch()) {
                 charging = true;
                 predicted = new TongsMotion(player.level().getGameTime());
-                MealNetwork.send(MealNetwork.Action.READY, 0);
             }
+            MealNetwork.send(MealNetwork.Action.READY, 0);
         }
         attackConsumed = true;
     }
@@ -155,22 +166,28 @@ public final class ClientTongs {
         }
         boolean held = mc.options.keyAttack.isDown();
         if (!held) attackConsumed = false;
-        if (charging && mc.screen == null && equipped(player)) ClientMeals.toolUsed();
         if (charging && (mc.screen != null || !equipped(player) || !held)) {
             charging = false;
             if (mc.screen == null && equipped(player)) {
                 TongsMotion current = motion(player);
                 if (current != null && !current.released()) {
                     predicted = current.releaseAt(now);
-                    MealNetwork.send(MealNetwork.Action.RELEASE, 0);
+                    MealNetwork.send(MealNetwork.Action.RELEASE, catchHint == null ? -1 : catchHint.getId());
                 }
             } else {
                 predicted = null;
                 MealNetwork.send(MealNetwork.Action.CANCEL, 0);
             }
         }
-        catchHint = mc.screen == null && equipped(player) && !movementLocked(player)
-                && MealNetwork.clientState.strength() >= MealState.CATCH_COST ? ShoreCapture.findTarget(player) : null;
+        TongsMotion gesture = motion(player);
+        if (mc.screen != null || !equipped(player) || ClientExhaustion.movementLocked(player)
+                || !MealNetwork.clientState.canCatch() || ClientShowcase.visible(player) || ClientParcels.active(player)) {
+            catchHint = null;
+        } else if (gesture == null || !gesture.released()) {
+            catchHint = ShoreCapture.findTarget(player);
+        } else if (gesture.caughtSize() != TongsMotion.NO_RESULT || catchHint != null && !ShoreCapture.reachable(player, catchHint)) {
+            catchHint = null;
+        }
     }
 
     private static void updateDraw(AbstractClientPlayer player, long now) {
@@ -184,17 +201,17 @@ public final class ClientTongs {
             } else {
                 draws.remove(player);
             }
-        } else if (!equipped && now >= draw.start() + HOLSTER_TICKS) {
+        } else if (!equipped && now >= draw.start() + BackpackTools.TONGS_HOLSTER_TICKS) {
             draws.remove(player);
         }
     }
 
     static boolean showsCatchHint(ShoreCrab crab) {
-        return catchHint == crab && crab.isAlive() && !Minecraft.getInstance().options.hideGui;
+        return !ClientFishing.active() && catchHint == crab && crab.isAlive() && !Minecraft.getInstance().options.hideGui;
     }
 
     public static boolean showsTongs(AbstractClientPlayer player) {
-        return equipped(player) || draws.containsKey(player);
+        return equipped(player) || raised(player, 0) > 0;
     }
 
     static float raised(AbstractClientPlayer player, float partial) {
@@ -206,7 +223,7 @@ public final class ClientTongs {
         if (!(event.getEntity() instanceof AbstractClientPlayer player) || !movementLocked(player)) return;
         var input = event.getInput();
         input.forwardImpulse = input.leftImpulse = 0;
-        input.up = input.down = input.left = input.right = input.jumping = false;
+        input.up = input.down = input.left = input.right = input.jumping = input.shiftKeyDown = false;
         player.setSprinting(false);
         if (player.onGround()) {
             var velocity = player.getDeltaMovement();
@@ -217,8 +234,13 @@ public final class ClientTongs {
     private static TongsClips.Sample sample(AbstractClientPlayer player, boolean first, float partial) {
         TongsMotion motion = motion(player);
         double now = player.level().getGameTime() + partial;
-        if (motion != null && motion.released() && now >= motion.release() + motion.duration()) motion = null;
+        if (motion != null && motion.released() && now >= motion.endAt()) motion = null;
         return TongsClips.sample(player.getSkin().model(), first, motion, now);
+    }
+
+    public static boolean inspecting(AbstractClientPlayer player) {
+        var motion = motion(player);
+        return motion != null && motion.inspecting() && player.level().getGameTime() < motion.endAt();
     }
 
     public static void posePlayer(AbstractClientPlayer player, PlayerModel<?> model) {
@@ -227,6 +249,10 @@ public final class ClientTongs {
         poseArms(model, sample, model.crouching);
         float lean = -sample.at(12) * Mth.DEG_TO_RAD;
         poseTorsoPart(model.body, lean, model.crouching);
+        if (inspecting(player)) {
+            float time = sample.catchPose().ticks();
+            model.head.xRot = Mth.lerp(MealArt.smooth((time - 6) / 18), model.head.xRot, 0.07f);
+        }
         poseTorsoPart(model.head, lean, model.crouching);
         model.jacket.copyFrom(model.body);
         model.hat.copyFrom(model.head);
@@ -283,7 +309,7 @@ public final class ClientTongs {
                 partial, pose, buffers, light);
         drawFirstPersonArm(player, model.leftArm, model.leftSleeve, PlayerModelPart.LEFT_SLEEVE, sample, 3, 5,
                 partial, pose, buffers, light);
-        renderTongs(sample, false, 1, pose, buffers, light);
+        if (raised > 0) renderTongs(sample, false, MealArt.smooth(raised / .24f), pose, buffers, light, null);
         renderCatch(sample, false, pose, buffers, light);
         pose.popPose();
     }
@@ -298,12 +324,8 @@ public final class ClientTongs {
         var skin = player.getSkin().texture();
         try {
             setArm(arm, sample, track, side, -sample.at(12) * Mth.DEG_TO_RAD, false);
-            if (track == 3 && ClientExhaustion.active(player, partial)) {
-                float eased = ClientExhaustion.poseBlend(player, partial);
-                arm.xRot = Mth.lerp(eased, arm.xRot, -1.12f);
-                arm.yRot = Mth.lerp(eased, arm.yRot, -0.18f);
-                arm.zRot = Mth.lerp(eased, arm.zRot, 0.46f);
-            }
+            if (track == 3 && ClientExhaustion.active(player, partial))
+                ClientExhaustion.poseFreeArm(player, arm, partial);
             sleeve.copyFrom(arm);
             arm.visible = true;
             sleeve.visible = player.isModelPartShown(layer);
@@ -322,14 +344,19 @@ public final class ClientTongs {
         float raised = raised(player, partial);
         if (raised <= 0) return;
         var sample = sample(player, false, partial).drawPose(raised);
-        renderTongs(sample, player.isCrouching(), raised, pose, buffers, light);
+        ModelPart arm = ClientKnockdown.active(player)
+                && Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer
+                ? renderer.getModel().rightArm : null;
+        renderTongs(sample, player.isCrouching(), raised, pose, buffers, light, arm);
         renderCatch(sample, player.isCrouching(), pose, buffers, light);
     }
 
     private static void renderTongs(TongsClips.Sample sample, boolean crouching, float raised,
-                                    PoseStack pose, MultiBufferSource buffers, int light) {
+                                    PoseStack pose, MultiBufferSource buffers, int light, ModelPart arm) {
         pose.pushPose();
-        tongsTransform(pose, sample, crouching, raised);
+        if (arm != null) arm.translateAndRotate(pose);
+        else armTransform(pose, sample, crouching, -5, 0);
+        gripTransform(pose, sample, raised);
         pose.scale(raised, raised, raised);
         ItemStack stack = new ItemStack(Xbgd.TONGS.get());
         renderPart(stack, HINGE, pose, buffers, light);
@@ -345,11 +372,9 @@ public final class ClientTongs {
         var position = new Vector3f();
         var rotation = new Quaternionf();
         if (caught.toHand() < 1) {
-            var jaws = new PoseStack();
-            tongsTransform(jaws, sample, crouching, 1);
-            jaws.translate(0, 10.55 / 16, 0);
-            jaws.last().pose().getTranslation(position);
-            jaws.last().pose().getNormalizedRotation(rotation);
+            var jaws = jawsPose(sample, crouching).last().pose();
+            jaws.getTranslation(position);
+            jaws.getNormalizedRotation(rotation);
         }
         if (caught.toHand() > 0) {
             var hand = new PoseStack();
@@ -362,16 +387,50 @@ public final class ClientTongs {
             rotation.slerp(handPose.getNormalizedRotation(new Quaternionf()), caught.toHand());
         }
         pose.pushPose();
-        pose.translate(position.x, position.y, position.z);
+        pose.translate(position.x, position.y - caught.airHeight(), position.z);
         pose.mulPose(rotation);
+        if (caught.airSpin() != 0) pose.mulPose(Axis.ZP.rotationDegrees(caught.airSpin()));
         float scale = caught.scale();
         pose.scale(scale, scale, scale);
-        renderPart(new ItemStack(Xbgd.SPECIMEN.get()), CRAB, pose, buffers, light);
+        if (caught.species() != null) {
+            pose.scale(.35f, .35f, .35f);
+            if (LandCreatureModel.hasModel(caught.species())) {
+                LandCreatureModel.render(caught.species(), pose, buffers, light, caught.ticks(), .25f, false, false);
+            } else {
+                var mc = Minecraft.getInstance();
+                mc.getItemRenderer().renderStatic(new ItemStack(caught.species().item.get()), ItemDisplayContext.NONE,
+                        light, OverlayTexture.NO_OVERLAY, pose, buffers, mc.level, 0);
+            }
+        } else if (caught.variant()) {
+            if (catchCrab == null) catchCrab = new CrabModel();
+            pose.scale(CrabModel.VARIANT_SCALE, CrabModel.VARIANT_SCALE, CrabModel.VARIANT_SCALE);
+            catchCrab.renderCaughtVariant(caught.ticks(), pose, buffers, light);
+        } else {
+            renderPart(new ItemStack(Xbgd.SPECIMEN.get()), CRAB, pose, buffers, light);
+        }
         pose.popPose();
     }
 
-    private static void tongsTransform(PoseStack pose, TongsClips.Sample sample, boolean crouching, float raised) {
+    private static PoseStack jawsPose(TongsClips.Sample sample, boolean crouching) {
+        var pose = new PoseStack();
         armTransform(pose, sample, crouching, -5, 0);
+        gripTransform(pose, sample, 1);
+        pose.translate(0, 10.55 / 16, 0);
+        return pose;
+    }
+
+    static Vec3 inspectionSpecimen(AbstractClientPlayer player, Vec3 base, float partial) {
+        var sample = sample(player, false, partial);
+        var tip = jawsPose(sample, player.isCrouching()).last().pose().getTranslation(new Vector3f());
+        float yaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
+        var forward = Vec3.directionFromRotation(0, yaw);
+        var side = new Vec3(forward.z, 0, -forward.x);
+        // LivingEntityRenderer flips the model axes and sets its origin above the feet.
+        return base.add(side.scale(tip.x).add(forward.scale(-tip.z))
+                .add(0, 1.501 - tip.y + sample.catchPose().airHeight(), 0).scale(player.getScale()));
+    }
+
+    private static void gripTransform(PoseStack pose, TongsClips.Sample sample, float raised) {
         pose.translate((-1 - sample.at(9)) / 16, (7 - sample.at(10)) / 16, (1 + sample.at(11)) / 16);
         applyRotation(pose, sample, 6);
         pose.mulPose(Axis.XP.rotationDegrees(-45 * (1 - raised)));

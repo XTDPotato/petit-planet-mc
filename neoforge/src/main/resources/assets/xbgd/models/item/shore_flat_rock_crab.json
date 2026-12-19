@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "xbgd:item/shore_flat_rock_crab_icon"
+  }
+}

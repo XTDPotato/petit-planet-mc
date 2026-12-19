@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=south,phase=0": {
+      "model": "xbgd:block/fertilizer_mixer_open",
+      "y": 0
+    },
+    "facing=west,phase=0": {
+      "model": "xbgd:block/fertilizer_mixer_open",
+      "y": 90
+    },
+    "facing=north,phase=0": {
+      "model": "xbgd:block/fertilizer_mixer_open",
+      "y": 180
+    },
+    "facing=east,phase=0": {
+      "model": "xbgd:block/fertilizer_mixer_open",
+      "y": 270
+    },
+    "facing=south,phase=1": {
+      "model": "xbgd:block/fertilizer_mixer",
+      "y": 0
+    },
+    "facing=west,phase=1": {
+      "model": "xbgd:block/fertilizer_mixer",
+      "y": 90
+    },
+    "facing=north,phase=1": {
+      "model": "xbgd:block/fertilizer_mixer",
+      "y": 180
+    },
+    "facing=east,phase=1": {
+      "model": "xbgd:block/fertilizer_mixer",
+      "y": 270
+    },
+    "facing=south,phase=2": {
+      "model": "xbgd:block/fertilizer_mixer",
+      "y": 0
+    },
+    "facing=west,phase=2": {
+      "model": "xbgd:block/fertilizer_mixer",
+      "y": 90
+    },
+    "facing=north,phase=2": {
+      "model": "xbgd:block/fertilizer_mixer",
+      "y": 180
+    },
+    "facing=east,phase=2": {
+      "model": "xbgd:block/fertilizer_mixer",
+      "y": 270
+    }
+  }
+}

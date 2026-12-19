@@ -5,7 +5,9 @@
     "particle": "xbgd:item/mushroom_soup_icon"
   },
   "base": {
-    "parent": "xbgd:item/mushroom_soup_held"
+    "loader": "xbgd:item_style",
+    "classic": { "parent": "xbgd:item/mushroom_soup_held" },
+    "detailed": { "parent": "xbgd:item/mushroom_soup_held_v2" }
   },
   "perspectives": {
     "gui": {

@@ -1,0 +1,19 @@
+[
+  {"id":"wheat","zh":"小麦","en":"Wheat","days":1,"harvests":1},
+  {"id":"tomato","zh":"番茄","en":"Tomato","days":2,"harvests":3},
+  {"id":"passion_fruit","zh":"百香果","en":"Passion Fruit","days":2,"harvests":3},
+  {"id":"melon","zh":"甜瓜","en":"Melon","days":2,"harvests":3},
+  {"id":"rice","zh":"水稻","en":"Rice","days":1,"harvests":1},
+  {"id":"potato","zh":"土豆","en":"Potato","days":2,"harvests":3},
+  {"id":"pineapple","zh":"菠萝","en":"Pineapple","days":2,"harvests":3},
+  {"id":"cabbage","zh":"卷心菜","en":"Cabbage","days":2,"harvests":3},
+  {"id":"pepper","zh":"辣椒","en":"Pepper","days":1,"harvests":1},
+  {"id":"corn","zh":"玉米","en":"Corn","days":2,"harvests":3},
+  {"id":"strawberry","zh":"草莓","en":"Strawberry","days":2,"harvests":3},
+  {"id":"cucumber","zh":"黄瓜","en":"Cucumber","days":2,"harvests":3},
+  {"id":"carrot","zh":"胡萝卜","en":"Carrot","days":2,"harvests":3},
+  {"id":"eggplant","zh":"茄子","en":"Eggplant","days":2,"harvests":3},
+  {"id":"garlic","zh":"大蒜","en":"Garlic","days":1,"harvests":1},
+  {"id":"dragon_fruit","zh":"火龙果","en":"Dragon Fruit","days":1,"harvests":1},
+  {"id":"blueberry","zh":"蓝莓","en":"Blueberry","days":2,"harvests":3}
+]

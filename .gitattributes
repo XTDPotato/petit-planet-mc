@@ -1,0 +1,13 @@
+* text=auto
+*.java text eol=lf
+*.groovy text eol=lf
+*.gradle text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.jpg binary
+*.gif binary

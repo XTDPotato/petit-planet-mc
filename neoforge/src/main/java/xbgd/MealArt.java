@@ -120,11 +120,32 @@ final class MealArt {
     }
 
     static void icon(GuiGraphics gui, String name, int x, int y, int size) {
+        if (name.startsWith("dish_") || name.equals("mushroom_soup")) {
+            drawItemIcon(gui, name, x, y, size);
+            return;
+        }
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        String path = name.startsWith("dish_") ? "textures/item/" + name + "_icon" : "textures/gui/" + name;
+        String path = "textures/gui/" + name;
         gui.blit(Xbgd.id(path + ".png"), x, y, size, size, 0, 0, 32, 32, 32, 32);
         RenderSystem.disableBlend();
+    }
+
+    static boolean drawItemIcon(GuiGraphics gui, String id, int x, int y, int size) {
+        return drawAtlasIcon(gui, "item/" + ModelNames.of(id) + "_icon", x, y, size);
+    }
+
+    static boolean drawAtlasIcon(GuiGraphics gui, String path, int x, int y, int size) {
+        var atlas = net.minecraft.client.Minecraft.getInstance()
+                .getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS);
+        var sprite = atlas.apply(Xbgd.id(path));
+        if (sprite.contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation()))
+            return false;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        gui.blit(x, y, 0, size, size, sprite);
+        RenderSystem.disableBlend();
+        return true;
     }
 
     static void count(GuiGraphics gui, Font font, BigInteger value, int right, int y, int maxWidth) {

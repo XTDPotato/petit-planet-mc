@@ -6,7 +6,7 @@ license="All Rights Reserved"
 modId="xbgd"
 version="0.1.0"
 displayName="Petit Planet MC"
-description="Shore gathering and portable meals."
+description="Grow crops, trade at village markets, mix fertilizer, fish, collect wildlife and decorate your home."
 
 [[mixins]]
 config="xbgd.mixins.json"

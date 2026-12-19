@@ -1,0 +1,86 @@
+{
+  "textures": {
+    "skin": "xbgd:item/shore_hermit_crab_model",
+    "particle": "#skin"
+  },
+  "elements": [
+    {
+      "name": "left_leg_2",
+      "from": [
+        3.24,
+        8.09,
+        8.425
+      ],
+      "to": [
+        5.44,
+        9.19,
+        9.275
+      ],
+      "faces": {
+        "north": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            4.0,
+            5.0,
+            4.5
+          ]
+        },
+        "south": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            4.0,
+            5.0,
+            4.5
+          ]
+        },
+        "east": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            8.0,
+            4.5,
+            8.5
+          ]
+        },
+        "west": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            8.0,
+            4.5,
+            8.5
+          ]
+        },
+        "up": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            0.0,
+            5.0,
+            0.5
+          ]
+        },
+        "down": {
+          "texture": "#skin",
+          "uv": [
+            4.0,
+            12.0,
+            5.0,
+            12.5
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          4.34,
+          8.64,
+          8.85
+        ]
+      }
+    }
+  ]
+}

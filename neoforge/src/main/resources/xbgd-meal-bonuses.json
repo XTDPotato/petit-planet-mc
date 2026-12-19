@@ -1,0 +1,34 @@
+{
+  "FISHING": [
+    ["dish_recipe_12", "dish_recipe_17", "dish_recipe_23", "dish_recipe_24", "dish_recipe_35", "dish_recipe_41", "dish_recipe_78", "dish_recipe_92"],
+    ["dish_recipe_123", "dish_recipe_33", "dish_recipe_88"],
+    ["dish_recipe_13", "dish_recipe_134", "dish_recipe_79", "dish_recipe_90"]
+  ],
+  "SPREAD": [
+    ["dish_recipe_1", "dish_recipe_100", "dish_recipe_122", "dish_recipe_129", "dish_recipe_141", "dish_recipe_149", "dish_recipe_15", "dish_recipe_38", "dish_recipe_46", "dish_recipe_70", "dish_recipe_8", "dish_recipe_9", "dish_standalone_48178", "dish_standalone_52765", "dish_standalone_55046"],
+    ["dish_recipe_118", "dish_recipe_50", "dish_recipe_77", "dish_recipe_97"],
+    ["dish_recipe_135", "dish_recipe_137", "dish_recipe_159", "dish_recipe_160", "dish_recipe_161", "dish_recipe_162"]
+  ],
+  "BREAK": [
+    ["dish_recipe_102", "dish_recipe_113", "dish_recipe_21", "dish_recipe_42", "dish_recipe_47", "dish_recipe_48", "dish_recipe_53", "dish_recipe_76", "dish_recipe_81"],
+    ["dish_recipe_80"],
+    ["dish_recipe_133", "dish_recipe_57", "dish_recipe_58"]
+  ],
+  "TILLING": [
+    ["dish_recipe_128", "dish_recipe_139", "dish_recipe_144", "dish_recipe_158", "dish_recipe_16", "dish_recipe_45", "dish_recipe_5", "dish_recipe_59", "dish_recipe_68", "dish_recipe_96", "dish_standalone_76413"],
+    ["dish_recipe_117", "dish_recipe_20", "dish_recipe_32", "dish_recipe_36", "dish_recipe_7", "dish_recipe_84", "dish_recipe_89", "dish_recipe_94", "dish_recipe_98", "dish_standalone_50741"],
+    ["dish_recipe_104", "dish_recipe_132", "dish_recipe_91"]
+  ],
+  "STEALTH": [
+    ["dish_recipe_28", "dish_recipe_4", "dish_recipe_95", "dish_recipe_99"],
+    ["dish_recipe_131", "dish_recipe_155", "dish_recipe_19", "dish_recipe_22"],
+    ["dish_recipe_136", "dish_recipe_138", "dish_recipe_14", "dish_recipe_163", "dish_recipe_29", "dish_recipe_3"]
+  ],
+  "GIFT": [
+    ["dish_recipe_130", "dish_recipe_151", "dish_recipe_49", "dish_recipe_52", "dish_recipe_65"],
+    ["dish_recipe_54", "dish_recipe_55", "dish_recipe_87"]
+  ],
+  "DISCOMFORT": [
+    ["dish_standalone_37749", "dish_standalone_64392", "dish_standalone_78550"]
+  ]
+}

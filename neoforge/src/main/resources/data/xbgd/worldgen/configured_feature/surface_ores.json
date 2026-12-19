@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {"weight": 10, "data": {"Name": "xbgd:quartz_deposit", "Properties": {"remaining": "5"}}},
+        {"weight": 10, "data": {"Name": "xbgd:iron_deposit", "Properties": {"remaining": "5"}}},
+        {"weight": 1, "data": {"Name": "xbgd:goldflux_deposit", "Properties": {"remaining": "5"}}}
+      ]
+    }
+  }
+}

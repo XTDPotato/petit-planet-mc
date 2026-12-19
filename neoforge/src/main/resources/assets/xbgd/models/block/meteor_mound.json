@@ -1,0 +1,11 @@
+{
+  "textures":{"particle":"minecraft:block/dirt","soil":"minecraft:block/dirt","cap":"minecraft:block/coarse_dirt"},
+  "elements":[
+    {"from":[1,0,4],"to":[15,2,12],"faces":{"up":{"texture":"#soil"},"north":{"texture":"#soil"},"south":{"texture":"#soil"},"east":{"texture":"#soil"},"west":{"texture":"#soil"}}},
+    {"from":[4,0,2],"to":[12,2.1,14],"faces":{"up":{"texture":"#soil"},"north":{"texture":"#soil"},"south":{"texture":"#soil"},"east":{"texture":"#soil"},"west":{"texture":"#soil"}}},
+    {"from":[3,2,4],"to":[13,4,12],"rotation":{"origin":[8,2,8],"axis":"y","angle":22.5},
+      "faces":{"up":{"texture":"#cap"},"north":{"texture":"#soil"},"south":{"texture":"#soil"},"east":{"texture":"#soil"},"west":{"texture":"#soil"}}},
+    {"from":[5,3.8,5],"to":[11,5,10.5],"rotation":{"origin":[8,4,8],"axis":"y","angle":-22.5},
+      "faces":{"up":{"texture":"#cap"},"north":{"texture":"#soil"},"south":{"texture":"#soil"},"east":{"texture":"#soil"},"west":{"texture":"#soil"}}}
+  ]
+}

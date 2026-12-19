@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 final class ShoreApproach {
-    private static final double MIN_CLOSING_SPEED = 0.24;
     private record Sample(ResourceKey<Level> dimension, long tick, Vec3 previous, Vec3 current) {}
     private static final Map<Player, Sample> samples = new WeakHashMap<>();
 
@@ -25,13 +24,14 @@ final class ShoreApproach {
         samples.put(player, new Sample(dimension, tick, continuous ? last.current : current, current));
     }
 
-    static boolean rushingToward(Player player, Entity target) {
+    static boolean closingToward(Player player, Entity target, double minimumSpeed) {
         var sample = samples.get(player);
         if (sample == null || !sample.dimension.equals(target.level().dimension())
                 || target.level().getGameTime() - sample.tick > 1) return false;
         // Hold the target position fixed so its own stroll cannot startle it.
         double before = Math.hypot(sample.previous.x - target.getX(), sample.previous.z - target.getZ());
         double after = Math.hypot(sample.current.x - target.getX(), sample.current.z - target.getZ());
-        return before - after >= MIN_CLOSING_SPEED;
+        int bonus = MealBonuses.tier(player, MealBonus.Kind.STEALTH);
+        return before - after >= minimumSpeed * (1 + bonus * .35);
     }
 }

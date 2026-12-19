@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "xbgd.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PlayerModelMixin", "ItemInHandLayerMixin", "KeyMappingMixin", "PickupKeyMixin"],
+  "client": ["PlayerModelMixin", "CapeLayerMixin", "ItemInHandLayerMixin", "KeyMappingMixin", "PickupKeyMixin", "CreativeTabAccess", "FishingCameraMixin", "FishingToastMixin", "ShoreMouseMixin"],
   "injectors": { "defaultRequire": 1 }
 }

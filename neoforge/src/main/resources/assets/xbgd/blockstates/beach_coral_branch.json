@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "reversed=false": {"model": "xbgd:block/beach_coral_branch"},
+    "reversed=true": {"model": "xbgd:block/beach_coral_branch", "y": 180}
+  }
+}

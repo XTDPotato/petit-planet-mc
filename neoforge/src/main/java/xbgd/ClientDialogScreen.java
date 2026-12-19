@@ -7,14 +7,18 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 final class ClientDialogScreen extends Screen {
+    private static final int OPEN_MS = 380;
+    private static final int OPTIONS_MS = OPEN_MS + 1000;
     private final MealNetwork.Dialog dialog;
     private final long openedAt = Util.getMillis();
     private int pressedOption = -1;
-    private int acceptX;
-    private int acceptY;
-    private int cancelX;
-    private int cancelY;
-    private int buttonWidth;
+    private final float[] hover = new float[2];
+    private long lastFrame;
+    private int panelW, panelH, panelTop;
+    private int[] panelInsets;
+    private float textScale;
+    private java.util.List<String> lines;
+    private int glyphCount;
 
     private ClientDialogScreen(MealNetwork.Dialog dialog) {
         super(Component.literal("PetitPlanet Dialog"));
@@ -27,80 +31,120 @@ final class ClientDialogScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
+    @Override protected void init() {
+        panelW = Math.round(width * .49f);
+        panelH = Math.round(height * .255f);
+        panelTop = height - Math.round(height * .02f) - panelH;
+        panelInsets = new int[panelH];
+        for (int row = 0; row < panelH; row++) {
+            double v = Math.abs(2 * (row + .5) / panelH - 1);
+            panelInsets[row] = (int) Math.round(panelW * .5 * (1 - Math.pow(1 - Math.pow(v, 3.6), 1 / 3.6)));
+        }
+        textScale = height * .025f / 8;
+        lines = new java.util.ArrayList<>();
+        glyphCount = 0;
+        for (var line : font.split(Component.literal(dialog.text()), (int) (panelW * .84f / textScale))) {
+            StringBuilder value = new StringBuilder();
+            line.accept((index, style, code) -> { value.appendCodePoint(code); return true; });
+            lines.add(value.toString());
+            glyphCount += value.codePointCount(0, value.length());
+        }
+    }
+
+    @Override public void renderBackground(GuiGraphics gui, int mx, int my, float partial) {}
+
     @Override public void render(GuiGraphics gui, int mx, int my, float partial) {
-        long elapsed = Util.getMillis() - openedAt;
-        float reveal = MealArt.smooth(elapsed / 360f);
-        float alpha = Math.clamp(elapsed / 240f, 0, 1);
+        long now = Util.getMillis();
+        long elapsed = now - openedAt;
+        float dt = Math.min(50, now - lastFrame);
+        lastFrame = now;
+        float alpha = MealArt.smooth(elapsed / (float) OPEN_MS);
         int center = width / 2;
-        int boxW = Math.min(820, width - 36);
-        int boxH = Math.min(154, height - 60);
-        int targetY = height - 22 - boxH;
-        float scale = 0.18f + 0.82f * MealArt.springIn(elapsed / 380f);
-        int y = height - Math.round((height - targetY) * MealArt.smooth(elapsed / 380f));
-        gui.fill(0, 0, width, height, ToolWheel.color(0xB9000000, alpha));
+        int left = center - panelW / 2;
+        float scale = .18f + .82f * MealArt.springIn(elapsed / (float) OPEN_MS);
         gui.pose().pushPose();
         gui.pose().translate(center, height, 0);
         gui.pose().scale(scale, scale, 1);
         gui.pose().translate(-center, -height, 0);
-        MealArt.roundedPanel(gui, center - boxW / 2, y, boxW, boxH, 30,
-                ToolWheel.color(0xFFE9E4D0, alpha));
-        int textX = center - boxW / 2 + 15;
-        int textWidth = boxW - 30;
-        int totalChars = dialog.text().length();
-        int shownChars = Math.min(totalChars, (int) Math.floor(totalChars * Math.clamp(elapsed / 1000f, 0, 1)));
-        String visibleText = dialog.text().substring(0, shownChars);
-        var visibleLines = font.split(Component.literal(visibleText), textWidth);
-        int lineY = y + Math.max(18, (boxH - visibleLines.size() * (font.lineHeight + 1)) / 2);
-        for (var line : visibleLines) {
-            gui.drawCenteredString(font, line, center, lineY, ToolWheel.color(0xFFA49368, alpha));
-            lineY += font.lineHeight + 1;
+        int paper = ToolWheel.color(0xFFE9E4D0, alpha);
+        for (int row = 0; row < panelH;) {
+            int next = row + 1, inset = panelInsets[row];
+            while (next < panelH && panelInsets[next] == inset) next++;
+            gui.fill(left + inset, panelTop + row, left + panelW - inset, panelTop + next, paper);
+            row = next;
+        }
+        gui.pose().translate(center, panelTop + panelH * .5f, 0);
+        gui.pose().scale(textScale, textScale, 1);
+        gui.drawString(font, "❞", (int)(panelW * .42f / textScale), (int)(-panelH * .39f / textScale),
+                ToolWheel.color(0xFFDAD5BD, alpha), false);
+        int remaining = (int)(glyphCount * Math.clamp((elapsed - OPEN_MS) / 1000f, 0, 1));
+        int lineStep = Math.min(15, (int)(panelH * .8f / (textScale * Math.max(1, lines.size()))));
+        int lineY = -((lines.size() - 1) * lineStep + font.lineHeight) / 2;
+        for (String line : lines) {
+            int count = Math.min(remaining, line.codePointCount(0, line.length()));
+            String prefix = line.substring(0, line.offsetByCodePoints(0, count));
+            gui.drawString(font, prefix, -font.width(line) / 2, lineY, 0xFFA49368, false);
+            remaining -= count;
+            lineY += lineStep;
         }
         gui.pose().popPose();
-        if (elapsed >= 1000) renderButtons(gui, center, mx, my, elapsed);
+        if (elapsed > OPTIONS_MS) {
+            drawButton(gui, 0, mx, my, elapsed, dt);
+            drawButton(gui, 1, mx, my, elapsed, dt);
+        }
     }
 
-    private void renderButtons(GuiGraphics gui, int center, int mx, int my, long elapsed) {
-        float appear = MealArt.springIn((elapsed - 1000) / 270f);
-        buttonWidth = Math.min(152, Math.max(90, width / 9));
-        int targetAcceptX = width - buttonWidth - 22;
-        int targetY = height / 2 - 8;
-        int slide = Math.round((1 - appear) * 28);
-        acceptX = targetAcceptX + slide;
-        cancelX = targetAcceptX + slide;
-        acceptY = targetY;
-        cancelY = targetY + 34;
-        drawButton(gui, acceptX, acceptY, buttonWidth, dialog.accept(), 0, mx, my, appear);
-        drawButton(gui, cancelX, cancelY, buttonWidth, dialog.cancel(), 1, mx, my, appear);
+    private record Button(int x, int y, int w, int h) {
+        boolean contains(double mx, double my) {
+            return mx >= x && mx < x + w && my >= y && my < y + h;
+        }
     }
 
-    private void drawButton(GuiGraphics gui, int x, int y, int w, String label, int option,
-                            int mx, int my, float appear) {
-        boolean over = mx >= x && mx < x + w && my >= y && my < y + 22;
-        float hover = over ? 1 : 0;
-        float scale = 1 + 0.045f * hover;
-        int color = option == 0 ? 0xFF788C73 : 0xFF6B6254;
+    private Button button(int option, long elapsed) {
+        float slide = 1 - MealArt.smooth((elapsed - OPTIONS_MS) / 250f);
+        int h = Math.round(height * .06f);
+        int w = Math.min(width - 8, Math.round(font.width(option == 0 ? dialog.accept() : dialog.cancel())
+                * textScale * .9f + h));
+        int x = Math.min(width - w - 4, Math.round(width * .674f + h * slide));
+        int y = panelTop - Math.round(height * .055f) - h;
+        if (option == 0) y -= h + Math.round(height * .012f);
+        return new Button(x, y, w, h);
+    }
+
+    private void drawButton(GuiGraphics gui, int option, int mx, int my, long elapsed, float dt) {
+        Button b = button(option, elapsed);
+        String label = option == 0 ? dialog.accept() : dialog.cancel();
+        float target = b.contains(mx, my) && pressedOption != option ? 1 : 0;
+        hover[option] += (target - hover[option]) * (1 - (float)Math.exp(-dt / 65));
+        float scale = 1 + .045f * hover[option];
+        float appear = MealArt.smooth((elapsed - OPTIONS_MS) / 250f);
         gui.pose().pushPose();
-        gui.pose().translate(x + w / 2f, y + 11, 0);
+        gui.pose().translate(b.x + b.w / 2f, b.y + b.h / 2f, 0);
         gui.pose().scale(scale, scale, 1);
-        gui.pose().translate(-x - w / 2f, -y - 11, 0);
-        MealArt.roundedPanel(gui, x, y, w, 22, 7,
-                ToolWheel.color(color, appear));
-        gui.drawCenteredString(font, label, x + w / 2, y + 7,
-                ToolWheel.color(MealArt.LIGHT, appear));
+        MealArt.roundedPanel(gui, -b.w / 2, -b.h / 2, b.w, b.h, Math.round(b.h * .39f),
+                ToolWheel.color(0xFF332E28, appear));
+        float labelScale = Math.min(textScale * .9f, (b.w - 4f) / Math.max(1, font.width(label)));
+        gui.pose().scale(labelScale, labelScale, 1);
+        if (appear > .02f) gui.drawString(font, label, -font.width(label) / 2, -font.lineHeight / 2,
+                ToolWheel.color(0xFFFFF7D9, appear), false);
         gui.pose().popPose();
+    }
+
+    private int optionAt(double x, double y) {
+        long elapsed = Util.getMillis() - openedAt;
+        if (elapsed <= OPTIONS_MS) return -1;
+        if (button(0, elapsed).contains(x, y)) return 0;
+        return button(1, elapsed).contains(x, y) ? 1 : -1;
     }
 
     @Override public boolean mouseClicked(double x, double y, int button) {
-        if (button != 0 || Util.getMillis() - openedAt < 1000) return true;
-        if (inside(x, y, acceptX, acceptY)) pressedOption = 0;
-        else if (inside(x, y, cancelX, cancelY)) pressedOption = 1;
-        else pressedOption = -1;
+        if (button == 0) pressedOption = optionAt(x, y);
         return true;
     }
 
     @Override public boolean mouseReleased(double x, double y, int button) {
         if (button != 0) return true;
-        int released = inside(x, y, acceptX, acceptY) ? 0 : inside(x, y, cancelX, cancelY) ? 1 : -1;
+        int released = optionAt(x, y);
         if (pressedOption >= 0 && pressedOption == released) {
             if (released == 0 && dialog.eatSlot() != 0) {
                 var meal = MealState.Meal.fromSlot(dialog.eatSlot());
@@ -116,7 +160,4 @@ final class ClientDialogScreen extends Screen {
         return true;
     }
 
-    private boolean inside(double x, double y, int left, int top) {
-        return x >= left && x < left + buttonWidth && y >= top && y < top + 22;
-    }
 }

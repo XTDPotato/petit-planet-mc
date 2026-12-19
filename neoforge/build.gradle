@@ -9,10 +9,23 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge {
     version = project.neo_version
     runs {
-        client { client() }
+        client {
+            client()
+            if (providers.gradleProperty('decorationPickupSmoke').isPresent()) {
+                gameDirectory = file('build/run-decoration-pickup')
+            }
+            if (providers.gradleProperty('itemStyleSmoke').isPresent()) {
+                gameDirectory = file('build/run-item-style-smoke')
+                systemProperty 'xbgd.itemStyleSmoke', 'true'
+            }
+        }
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'neoforge.enabledGameTestNamespaces', 'xbgd'
+            if (providers.gradleProperty('creatureSmoke').isPresent()) {
+                gameDirectory = file('build/run-creature-gametest')
+                systemProperty 'neoforge.enabledGameTestNamespaces', 'xbgd,minecraft'
+            }
         }
     }
     mods {
@@ -22,9 +35,220 @@ neoForge {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
-if (providers.gradleProperty('mealSmoke').isPresent()) {
+// Minecraft 1.21.1 requests the inventory model by the item's persistent registry ID.
+def namesFile = file('src/main/resources/xbgd-model-names.json')
+def inventoryNames = new groovy.json.JsonSlurper().parse(namesFile).collectEntries { id, name -> [(name): id] }
+def aquaticFile = file('src/main/resources/xbgd-aquatic.json')
+def aquaticIds = new groovy.json.JsonSlurper().parse(aquaticFile)*.id
+def plantFile = file('src/main/resources/xbgd-plants.json')
+def foodFile = file('src/main/resources/xbgd-foods.json')
+def miscFile = file('src/main/resources/xbgd-misc-models.json')
+def oreArtFile = file('src/main/resources/xbgd-ore-art.json')
+def styleItems = [plantFile, foodFile].collectMany { catalog ->
+    new groovy.json.JsonSlurper().parse(catalog).collect { entry ->
+        inventoryNames.find { name, id -> id == entry.id }?.key ?: entry.id
+    }
+}.toSet()
+tasks.named('processResources') {
+    inputs.files(namesFile, aquaticFile, plantFile, foodFile, miscFile, oreArtFile)
+    inputs.dir('src/modelInputs/misc').withPathSensitivity(PathSensitivity.RELATIVE)
+    exclude 'assets/xbgd/geo/shore/**', 'assets/xbgd/animations/shore/**',
+            'assets/xbgd/models/item/shore_parts/**'
+    exclude(['flat_rock_crab', 'hermit_crab', 'sea_urchin'].collect {
+        "assets/xbgd/textures/item/shore_${it}_model.png".toString()
+    })
+    from('src/main/resources/assets/xbgd/models/item') {
+        include inventoryNames.keySet().collect { "${it}.json".toString() }
+        into 'assets/xbgd/models/item'
+        rename { filename -> inventoryNames[filename[0..-6]] + '.json' }
+    }
+    doLast {
+        def assets = new File(destinationDir, 'assets/xbgd')
+        def oreArt = new groovy.json.JsonSlurper().parse(oreArtFile)
+        oreArt.each { id, art ->
+            def write = { String path, value ->
+                def target = new File(assets, "${path}.json")
+                target.parentFile.mkdirs()
+                target.setText(groovy.json.JsonOutput.toJson(value), 'UTF-8')
+            }
+            def variants = [:]
+            def elements = []
+            def textures = art.textures + [particle: art.textures.body]
+            if (art.flower) textures.flower = 'minecraft:block/oxeye_daisy'
+            art.layers.eachWithIndex { layer, stage ->
+                layer.each { shape ->
+                    def (from, to, side, top, yaw) = shape
+                    def faces = ['north', 'south', 'east', 'west', 'down', 'up'].collectEntries { face ->
+                        [face, [texture: "#${face == 'up' ? top : side}".toString()]]
+                    }
+                    def element = [from: from, to: to, faces: faces]
+                    if (yaw) element.rotation = [origin: [8, from[1], 8], axis: 'y', angle: yaw]
+                    elements.add(element)
+                }
+                def model = "${id}_${stage + 1}".toString()
+                def visible = elements.toList()
+                if (art.flower) {
+                    [[2,5,4,22.5], [8,12,12,-22.5]].each { x1, x2, z, yaw ->
+                        visible.add([from: [x1,0,z], to: [x2,5,z],
+                                     rotation: [origin: [(x1+x2)/2,0,z], axis:'y', angle:yaw],
+                                     faces: [north:[texture:'#flower',uv:[16,0,0,16]],
+                                             south:[texture:'#flower',uv:[0,0,16,16]]]])
+                    }
+                }
+                def blockModel = [textures: textures, elements: visible]
+                if (art.flower) blockModel.render_type = 'minecraft:cutout'
+                write("models/block/${model}".toString(), blockModel)
+                variants["remaining=${stage + 1}".toString()] = [model: "xbgd:block/${model}".toString()]
+            }
+            write("blockstates/${id}".toString(), [variants: variants])
+            write("models/item/${id}".toString(), [parent: "xbgd:block/${id}_5".toString(),
+                  display: [gui: [rotation: [30,225,0], translation: [0,2,0], scale: [0.8,0.8,0.8]]]])
+        }
+        new File(assets, 'textures/item').eachFileMatch(~/.*_icon\.png/) { icon ->
+            def name = icon.name - '_icon.png'
+            def texture = "xbgd:item/${name}_icon".toString()
+            def source = file("src/main/resources/assets/xbgd/models/item/${name}.json")
+            if (!source.isFile()) return
+            def model = new groovy.json.JsonSlurper().parse(source)
+            if (!model.loader) {
+                model = [loader: 'neoforge:separate_transforms', base: model, textures: [particle: texture]]
+            }
+            if (model.loader != 'neoforge:separate_transforms') return
+            model.gui_light = 'front'
+            if (!model.perspectives) model.perspectives = [:]
+            if (!model.perspectives.gui) {
+                model.perspectives.gui = [parent: 'minecraft:item/generated', textures: [layer0: texture]]
+            }
+            if (styleItems.contains(name) && model.base?.loader != 'xbgd:item_style') {
+                def detailName = "${name}_v2".toString()
+                def detail = file("src/main/resources/assets/xbgd/models/item/${detailName}.json")
+                if (detail.isFile()) {
+                    model.base = [loader: 'xbgd:item_style', classic: model.base,
+                                  detailed: [parent: "xbgd:item/${detailName}".toString()]]
+                }
+            }
+            def json = groovy.json.JsonOutput.toJson(model)
+            [name, inventoryNames[name]].findAll().unique().each { id ->
+                new File(assets, "models/item/${id}.json").setText(json, 'UTF-8')
+            }
+        }
+        def display = [:]
+        aquaticIds.each { id ->
+            def icon = [parent: 'minecraft:item/generated', gui_light: 'front',
+                        textures: [layer0: "xbgd:item/aquatic/${id}".toString()]]
+            new File(assets, "models/item/${id}_spawn_egg.json").setText(groovy.json.JsonOutput.toJson(icon), 'UTF-8')
+            def parts = new groovy.json.JsonSlurper().parse(new File(assets, "models/item/${id}.json")).base.elements
+            def mouth = parts.find { it.name in ['mouth', 'snout'] }
+            if (!mouth) throw new GradleException("Missing mouth contact for ${id}")
+            display[id] = [mouth: [(mouth.from[0] - 8) / 16, (mouth.from[1] + mouth.to[1] - 16) / 32,
+                                   (mouth.from[2] + mouth.to[2] - 16) / 32],
+                           length: (parts.collect { it.to[0] }.max() - parts.collect { it.from[0] }.min()) / 16,
+                           belly: (8 - parts.collect { it.from[1] }.min()) / 16]
+        }
+        new File(destinationDir, 'xbgd-aquatic-display.json').setText(groovy.json.JsonOutput.toJson(display), 'UTF-8')
+        ['zh_cn', 'en_us'].each { language ->
+            def file = new File(destinationDir, "assets/xbgd_aquatic/lang/${language}.json")
+            def labels = new groovy.json.JsonSlurper().parse(file)
+            aquaticIds.each { id ->
+                def name = labels["item.xbgd.${id}".toString()]
+                labels["entity.xbgd.${id}".toString()] = name
+                labels["item.xbgd.${id}_spawn_egg".toString()] = language == 'zh_cn' ? "\u751f\u6210${name}" : "Spawn ${name}"
+            }
+            file.setText(groovy.json.JsonOutput.toJson(labels), 'UTF-8')
+        }
+        new GroovyShell().evaluate(file('tools/misc-model-resources.groovy'))(
+                file('src/modelInputs/misc'), destinationDir, miscFile, inventoryNames)
+    }
+}
+def minecraftCropTextures = tasks.named('createMinecraftArtifacts').map { task ->
+    task.outputs.files.find { it.name.endsWith('-client-extra-aka-minecraft-resources.jar') }
+}
+tasks.named('processResources') {
+    inputs.file(minecraftCropTextures).withPathSensitivity(PathSensitivity.NONE)
+    inputs.file('tools/misc-model-resources.groovy')
+    inputs.file('tools/crop-model-resources.groovy')
+    inputs.file('tools/crop-bedrock-export.groovy')
+    inputs.file('tools/crop-compat-resources.groovy')
+    inputs.file('tools/seed-packet-resources.groovy')
+    inputs.file('src/modelInputs/seeds/seed_packet.geo.json')
+    inputs.file('src/modelInputs/seeds/seed_packet_round.geo.json')
+    inputs.file('tools/tomato-crop-art.groovy')
+    inputs.files(['growing-crop-materials', 'field-crop-art', 'low-crop-art', 'vine-crop-art'].collect { file("tools/${it}.groovy") })
+    doLast {
+        new GroovyShell().evaluate(file('tools/crop-model-resources.groovy'))(
+                destinationDir, file('tools'), minecraftCropTextures.get())
+        new GroovyShell().evaluate(file('tools/seed-packet-resources.groovy'))(
+                destinationDir, file('src/modelInputs/seeds/seed_packet.geo.json'),
+                file('src/modelInputs/seeds/seed_packet_round.geo.json'))
+        new GroovyShell().evaluate(file('tools/crop-compat-resources.groovy'))(
+                destinationDir, file('src/main/resources/xbgd-crop-growth.json'), plantFile)
+    }
+}
+
+def processedResources = tasks.named('processResources')
+def verifyFoodAssets = tasks.register('verifyFoodAssets', Exec) {
+    group = 'verification'
+    dependsOn processedResources
+    def python = providers.environmentVariable('PYTHON').orElse('python')
+    doFirst {
+        commandLine python.get(), file('tools/verify_assets.py'),
+                processedResources.get().destinationDir
+    }
+}
+def verifyFishingReel = tasks.register('verifyFishingReel', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'xbgd.FishingReelTest'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+def verifyItemQuality = tasks.register('verifyItemQuality', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'xbgd.ItemQualityTest'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+tasks.named('check') { dependsOn verifyFoodAssets, verifyFishingReel, verifyItemQuality }
+
+tasks.named('jar') {
+    doLast {
+        new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
+            ['xbgd/TongsClips.class', 'xbgd/TongsClips$Sample.class', 'xbgd/TongsClips$Catch.class',
+             'assets/xbgd/animation/sea_tongs.json'].each { path ->
+                if (zip.getEntry(path) == null) throw new GradleException("Missing tongs animation entry: $path")
+            }
+        }
+    }
+}
+
+if (providers.gradleProperty('decorationPickupSmoke').isPresent()) {
+    sourceSets.main.java.srcDir 'src/decorationSmoke/java'
+}
+if (providers.gradleProperty('mealSmoke').isPresent() || providers.gradleProperty('itemStyleSmoke').isPresent()) {
     sourceSets.main.java.srcDir 'src/smoke/java'
+}
+if (providers.gradleProperty('mealSmoke').isPresent()) {
+    sourceSets.main.resources.srcDir 'src/smoke/spawn-resources'
 }
 if (providers.gradleProperty('parcelSmoke').isPresent()) {
     sourceSets.main.resources.srcDir 'src/smoke/parcel-resources'
+}
+if (providers.gradleProperty('creatureSmoke').isPresent()) {
+    sourceSets.main.java.srcDir 'src/creatureSmoke/java'
+}
+
+
+// Split every model at world grid boundaries and bake inventory, blockstate and language resources.
+def furnitureDir = layout.buildDirectory.dir("generated/furniture")
+def bakeFurniture = tasks.register("bakeFurniture", Exec) {
+    inputs.files("tools/furniture.py", "tools/furniture-source.json")
+    inputs.files(fileTree("src/main/resources/assets/xbgd/models/item") {
+        include "maize_*.json", "harvest_*.json", "bamboo_table.json", "sunny_stool.json"
+    })
+    outputs.dir(furnitureDir)
+    commandLine providers.environmentVariable('PYTHON').orElse(System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3').get(),
+        '-X','utf8','tools/furniture.py', furnitureDir.get().asFile.absolutePath
+}
+tasks.named('processResources') {
+    dependsOn bakeFurniture
+    from(furnitureDir)
 }
